@@ -306,6 +306,7 @@ button:hover{border-color:#a28bff;box-shadow:0 0 22px #8666ff22}
     <div class="field"><label>EMAIL</label><input id="email" type="email" placeholder="name@example.com" autocomplete="email"></div>
     <div class="field"><label>ПАРОЛЬ</label><input id="password" type="password" placeholder="Минимум 6 символов" autocomplete="current-password"></div>
     <button class="primary" id="authSubmit"><span>Войти в терминал</span><b>↗</b></button>
+    <button type="button" id="googleAuth" class="google-auth" style="width:100%;margin-top:10px;padding:12px;background:#172238;border:1px solid #3b4965;border-radius:13px">Продолжить с Google</button>
     <div class="switch"><span id="switchText">Нет аккаунта?</span> <a id="switchMode">Создать аккаунт</a></div>
     <div class="tiny">Демо-режим: данные аккаунта хранятся только в этом браузере. Для реального запуска потребуется защищённый сервер авторизации.</div>
    </div>
@@ -326,15 +327,66 @@ button:hover{border-color:#a28bff;box-shadow:0 0 22px #8666ff22}
 <nav class="v8-bottom" id="v8Bottom"><button data-v8page="home"><span>⌂</span>Главная</button><button data-v8page="markets"><span>▤</span>Рынки</button><button data-v8page="terminal"><span>⇄</span>Trade</button><button data-v8page="ai"><span>✧</span>AI</button><button data-v8page="portfolio"><span>◉</span>Активы</button></nav>
 <div id="launchSplash" class="launch-splash hidden"><div class="launch-mark">C</div><div class="launch-word">CRYPTEX <b>AI</b></div><div class="launch-line"><i></i></div><div class="launch-caption">INITIALIZING MARKET INTELLIGENCE</div></div>
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalContent"></div></div><div id="toast" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s);let register=false,user=null,page='home',range='1H',tool='cursor',drawing=false,points=[],candles=[],chart=null,settingsTab='general',watch=['BTC','ETH','SOL'];
 const assets=[['BTC','Bitcoin',67250.4,1.82],['ETH','Ethereum',3521.8,2.41],['SOL','Solana',182.45,-0.73],['XRP','XRP',0.624,0.44],['DOGE','Dogecoin',0.164,-1.12],['BNB','BNB',592.3,0.88],['ADA','Cardano',0.481,-0.35],['TON','Toncoin',6.82,1.14]];
 function toast(t){$('#toast').textContent=t;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),2400)}
+const SUPABASE_URL='https://fslmcxlsfmqbdpprryob.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_GZfkLy4MKqhQdDbjN520iQ_z_Ykbaw4';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 $('#switchMode').onclick=()=>{register=!register;let f=$('#authForm');f.classList.remove('auth-refresh');void f.offsetWidth;f.classList.add('auth-refresh');$('#authTitle').textContent=register?'Создать аккаунт':'С возвращением';$('#authDesc').textContent=register?'Создай аккаунт и настрой своё рыночное пространство.':'Войди, чтобы открыть свой торговый терминал.';$('#nameField').classList.toggle('hidden',!register);$('#authSubmit').querySelector('span').textContent=register?'Создать аккаунт':'Войти в терминал';$('#password').autocomplete=register?'new-password':'current-password';$('#switchText').textContent=register?'Уже есть аккаунт?':'Нет аккаунта?';$('#switchMode').textContent=register?'Войти':'Создать аккаунт'};
-$('#authSubmit').onclick=()=>{let e=$('#email').value.trim().toLowerCase(),p=$('#password').value,n=$('#name').value.trim();if(!e.includes('@')||p.length<6)return toast('Проверь email и пароль (минимум 6 символов).');let users=JSON.parse(localStorage.demoUsers||'{}');if(register){if(!n)return toast('Введи имя.');if(users[e])return toast('Этот email уже зарегистрирован.');users[e]={password:p,name:n};localStorage.demoUsers=JSON.stringify(users)}else if(!users[e]||users[e].password!==p)return toast('Неверный email или пароль. Сначала зарегистрируйся.');user={email:e,name:register?n:users[e].name};localStorage.demoSession=JSON.stringify(user);showApp()};
-function showApp(){if(!user)return;$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');$('#userLabel').textContent=user.name;$('#avatar').textContent=user.name[0].toUpperCase();render();let splash=$('#launchSplash');if(splash){splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},1450)}}
-function logout(){localStorage.removeItem('demoSession');user=null;$('#app').classList.add('hidden');$('#auth').classList.remove('hidden')}
-$('#logout').onclick=logout;try{user=JSON.parse(localStorage.demoSession||'null')}catch{}
+async function loadCloudProfile(authUser){
+ let displayName=authUser.user_metadata?.name||authUser.user_metadata?.full_name||authUser.email?.split('@')[0]||'Trader';
+ const {data,error}=await supabaseClient.from('profiles').select('display_name').eq('id',authUser.id).maybeSingle();
+ if(error) console.warn('Profile read:',error.message);
+ if(data?.display_name) displayName=data.display_name;
+ user={id:authUser.id,email:authUser.email,name:displayName};
+ showApp();
+}
+$('#authSubmit').onclick=async()=>{
+ const e=$('#email').value.trim().toLowerCase(),p=$('#password').value,n=$('#name').value.trim();
+ if(!e.includes('@')||p.length<6)return toast('Проверь email и пароль (минимум 6 символов).');
+ const btn=$('#authSubmit');btn.disabled=true;
+ try{
+  if(register){
+   if(!n)return toast('Введи имя.');
+   const {data,error}=await supabaseClient.auth.signUp({email:e,password:p,options:{data:{name:n},emailRedirectTo:location.origin}});
+   if(error)throw error;
+   if(data.session) await loadCloudProfile(data.user);
+   else toast('Аккаунт создан. Подтверди email по ссылке из письма, затем войди.');
+  }else{
+   const {data,error}=await supabaseClient.auth.signInWithPassword({email:e,password:p});
+   if(error)throw error;
+   await loadCloudProfile(data.user);
+  }
+ }catch(err){toast(err.message||'Ошибка авторизации');}
+ finally{btn.disabled=false;}
+};
+$('#googleAuth').onclick=async()=>{
+ try{const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});if(error)throw error;}
+ catch(err){toast(err.message||'Не удалось начать вход через Google');}
+};
+async function showApp(){
+ if(!user)return;
+ $('#auth').classList.add('hidden');$('#app').classList.remove('hidden');
+ $('#userLabel').textContent=user.name;$('#avatar').textContent=(user.name||'T')[0].toUpperCase();
+ render();let splash=$('#launchSplash');if(splash){splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},1450)}
+}
+async function logout(){
+ await supabaseClient.auth.signOut();user=null;
+ $('#app').classList.add('hidden');$('#auth').classList.remove('hidden');
+}
+$('#logout').onclick=logout;
+(async()=>{
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error){console.error(error);return;}
+ if(data.session?.user) await loadCloudProfile(data.session.user);
+})();
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(session?.user && !user) setTimeout(()=>loadCloudProfile(session.user),0);
+ if(event==='SIGNED_OUT'){user=null;$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');}
+});
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{page=b.dataset.page;document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));render()});
 function money(v){return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2})}
 function render(){if(!user)return;let m=$('#main');if(page==='home')m.innerHTML=homePage();else if(page==='terminal')m.innerHTML=terminal();else if(page==='markets'||page==='watchlist')m.innerHTML=marketPage();else if(page==='settings')m.innerHTML=settingsPage();else if(page==='ai')m.innerHTML=aiPage();else if(page==='simulator')m.innerHTML=simulatorPage();else if(page==='signals')m.innerHTML=signalsPage();else if(page==='screener')m.innerHTML=screenerPage();else if(page==='heatmap')m.innerHTML=heatmapPage();else if(page==='news'||page==='futures'||page==='backtest')m.innerHTML=modulePage(page);else m.innerHTML=portfolioPage();if(page==='terminal')initChart();wire();document.querySelectorAll('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===(['watchlist','screener','heatmap','news','futures','backtest','simulator','signals','settings'].includes(page)?'ai':page)))}
