@@ -351,7 +351,7 @@ $('#authSubmit').onclick=async()=>{
  try{
   if(register){
    if(!n)return toast('Введи имя.');
-   const {data,error}=await supabaseClient.auth.signUp({email:e,password:p,options:{data:{name:n},emailRedirectTo:location.origin}});
+   const {data,error}=await supabaseClient.auth.signUp({email:e,password:p,options:{data:{name:n},emailRedirectTo:location.href}});
    if(error)throw error;
    if(data.session) await loadCloudProfile(data.user);
    else toast('Аккаунт создан. Подтверди email по ссылке из письма, затем войди.');
@@ -364,7 +364,7 @@ $('#authSubmit').onclick=async()=>{
  finally{btn.disabled=false;}
 };
 $('#googleAuth').onclick=async()=>{
- try{const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});if(error)throw error;}
+ try{const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});if(error)throw error;}
  catch(err){toast(err.message||'Не удалось начать вход через Google');}
 };
 async function showApp(){
