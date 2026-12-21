@@ -1,29 +1,41 @@
 # CRYPTEX AI V8 GLOBAL — Supabase setup
 
-This branch adds the database/security foundation. It does not claim that cloud sign-in is live yet.
+The V8 preview now uses Supabase Auth for email/password and Google sign-in. The browser client uses only the Supabase publishable key.
 
-## 1. Configure Supabase
-1. Open the Supabase project already created for CRYPTEX AI.
-2. In **Project Settings → API**, copy the **Project URL** and the **publishable/anon key**. These are client-side values; never use the service_role/secret key in the app.
-3. In **Authentication → URL Configuration**, set the production Site URL and add the app's HTTPS callback/preview URLs to Redirect URLs.
-4. In **Authentication → Providers → Google**, enable Google and paste the OAuth Client ID and Client Secret from Google Cloud. The Google Cloud authorized redirect URI must remain:
+## 1. Configure Supabase Auth
+1. Open the existing CRYPTEX AI project.
+2. In **Authentication → URL Configuration**, set the Site URL to the real HTTPS origin where the app will be hosted.
+3. Add that same origin to **Redirect URLs**. Add any separate staging/preview origin too. OAuth redirects use `location.origin`, so the exact origin must be allow-listed.
+4. In **Authentication → Providers → Google**, enable Google and enter the Google OAuth Client ID and Client Secret from Google Cloud.
+5. In Google Cloud, keep this authorized redirect URI:
    `https://fslmcxlsfmqbdpprryob.supabase.co/auth/v1/callback`
-5. Keep the OAuth Client Secret only in Supabase.
+6. Keep the Google OAuth Client Secret only in Supabase. Never add it to HTML or GitHub.
 
 ## 2. Create the database
 Run `supabase/schema.sql` in the Supabase SQL Editor.
-Then create the first owner account using Google or email/password. Find its UUID in Authentication → Users and run the owner bootstrap SQL at the bottom of the schema, replacing the placeholder UUID. Only that account should receive the `owner` role.
+Then create/sign in to the first CRYPTEX AI account. Find its UUID in **Authentication → Users** and run the owner bootstrap SQL at the bottom of `supabase/schema.sql`, replacing the placeholder UUID. Assign the `owner` role only to the owner's account.
 
-## 3. Security model
+## 3. App configuration
+The preview HTML contains the project URL and publishable key. A publishable/anon key is intended for browser use when Row Level Security is correctly enabled. Never use a service_role or secret key in the app.
+The app currently supports:
+- Email/password sign-up and sign-in.
+- Google OAuth sign-in.
+- Supabase-managed persistent sessions and sign-out.
+- Loading the signed-in user's display name from `public.profiles`.
+
+Email confirmation may be required depending on the Supabase Auth settings. If enabled, a new user must confirm the email before signing in.
+
+## 4. Security and remaining work
 - RLS is enabled on profiles, roles, referrals, support tickets and support messages.
 - Users can read/update only their own profile.
 - Users cannot grant or edit roles from the client. Role-management endpoints must be implemented as server-side functions that verify the current user has the owner role.
 - Staff access is limited to explicit owner/admin/support role records.
+- Referral and support UI still need to be connected to the database.
+- The admin panel still needs secure server-side endpoints; do not expose service-role credentials in the client.
 - Never put a Supabase service_role key, Bybit private key, Telegram bot token, or Google OAuth Client Secret in HTML, APK assets, or GitHub.
 
-## 4. Values needed to finish app integration
-Provide only:
-- Supabase Project URL (expected host: `fslmcxlsfmqbdpprryob.supabase.co`)
-- Supabase publishable/anon key
-
-Do not send service_role/secret keys, OAuth Client Secret, passwords, or recovery codes. Once the public URL/key are supplied, wire the existing login/register UI to Supabase Auth (email/password + Google), replace local demo-session persistence, and connect profile/referral/support screens. Until then, the current preview continues to use its explicitly labelled local demo authentication.
+## 5. Testing
+1. Finish the Supabase settings above and run the SQL schema.
+2. Open the deployed HTTPS preview (not the GitHub source-code page).
+3. Test email registration and sign-in, then Google sign-in.
+4. If OAuth returns a redirect error, check that the exact app origin is listed in Supabase **Redirect URLs**.
