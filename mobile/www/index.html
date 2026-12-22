@@ -437,6 +437,42 @@ button.active{background:linear-gradient(135deg,#174b3b,#17352f)!important;borde
 #auth .auth-card form,#auth .auth-card button,#auth .auth-card a,#auth .auth-card input{position:relative;z-index:6;pointer-events:auto!important}
 #auth .auth-card button:disabled{opacity:.65}
 
+
+/* AUTH MOTION — refined entrance and register/login transition */
+#auth{isolation:isolate}
+#auth .auth-shell{animation:authShellEnter .95s cubic-bezier(.16,1,.3,1) both}
+#auth .auth-card{position:relative;isolation:isolate;overflow:hidden;transform-origin:50% 35%;animation:authPanelEnter .9s cubic-bezier(.16,1,.3,1) both;box-shadow:0 34px 110px #0009,0 0 0 1px #8daeff0a,0 0 75px #547cff18,inset 0 1px #ffffff16}
+#auth .auth-card:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-1px;background:linear-gradient(112deg,transparent 15%,#ffffff08 35%,#8ca9ff0d 48%,transparent 68%);transform:translateX(-120%);animation:authSheen 1.7s .55s ease-out both}
+#auth .auth-card:after{content:"";position:absolute;z-index:-1;pointer-events:none;width:190px;height:190px;right:-110px;top:-115px;border-radius:50%;background:#688cff20;filter:blur(35px)}
+#auth .auth-kicker{animation:authItemIn .55s .18s both}
+#auth .auth-card h1{animation:authItemIn .55s .23s both}
+#auth .auth-card p{animation:authItemIn .55s .29s both}
+#auth .auth-card .field{animation:authItemIn .55s .34s both}
+#auth .auth-card .field:nth-of-type(2){animation-delay:.41s}
+#auth .auth-card .primary{animation:authItemIn .55s .48s both}
+#auth .auth-card .google-auth{animation:authItemIn .55s .54s both}
+#auth .auth-card .switch,#auth .auth-card .tiny{animation:authItemIn .55s .6s both}
+#auth .auth-card .primary{position:relative;overflow:hidden;transition:transform .25s ease,filter .25s ease,box-shadow .25s ease}
+#auth .auth-card .primary:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#ffffff30 48%,transparent 75%);transform:translateX(-130%);transition:transform .65s ease}
+#auth .auth-card .primary:active{transform:translateY(1px) scale(.985);filter:brightness(1.08)}
+#auth .auth-card .primary:hover:after{transform:translateX(130%)}
+#auth .auth-card-switch{animation:authCardSwitch .62s cubic-bezier(.2,.8,.2,1) both!important}
+#authForm.auth-refresh{animation:authFormMorph .58s cubic-bezier(.2,.8,.2,1) both!important}
+#authForm.auth-refresh .field,#authForm.auth-refresh .primary,#authForm.auth-refresh .google-auth,#authForm.auth-refresh .switch{animation:authItemIn .42s both}
+#authForm.auth-refresh .field:nth-of-type(1){animation-delay:.05s}
+#authForm.auth-refresh .field:nth-of-type(2){animation-delay:.11s}
+#authForm.auth-refresh .primary{animation-delay:.17s}
+#authForm.auth-refresh .google-auth{animation-delay:.21s}
+#authForm.auth-refresh .switch{animation-delay:.25s}
+@keyframes authShellEnter{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes authPanelEnter{0%{opacity:0;transform:perspective(1000px) translateY(28px) rotateX(7deg) scale(.94);filter:blur(9px)}70%{opacity:1;filter:blur(0)}100%{transform:perspective(1000px) translateY(0) rotateX(0) scale(1)}}
+@keyframes authItemIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes authSheen{to{transform:translateX(120%)}}
+@keyframes authCardSwitch{0%{transform:translateY(0) scale(1);box-shadow:0 34px 110px #0009,0 0 75px #547cff18}45%{transform:translateY(-3px) scale(1.012);box-shadow:0 40px 120px #000a,0 0 85px #547cff35}100%{transform:translateY(0) scale(1)}}
+@keyframes authFormMorph{0%{opacity:.15;transform:translateY(13px) scale(.985);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{transform:none}}
+@media(max-width:560px){#auth .auth-card{border-radius:25px}#auth .auth-shell{width:min(460px,100%)}}
+@media(prefers-reduced-motion:reduce){#auth .auth-shell,#auth .auth-card,#auth .auth-card:before,#auth .auth-kicker,#auth .auth-card h1,#auth .auth-card p,#auth .auth-card .field,#auth .auth-card .primary,#auth .auth-card .google-auth,#auth .auth-card .switch,#auth .auth-card .tiny{animation:none!important}#auth .auth-card .primary:after{display:none}}
+
 </style><style>
 /* CRYPTEX AI — Digital Assemble launch sequence (3 seconds) */
 .launch-splash{background:radial-gradient(ellipse at 50% 48%,#172b4b 0,#0b1222 48%,#060a13 82%);gap:15px}
@@ -692,7 +728,7 @@ function toast(t){$('#toast').textContent=t;$('#toast').classList.remove('hidden
 const SUPABASE_URL='https://fslmcxlsfmqbdpprryob.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_GZfkLy4MKqhQdDbjN520iQ_z_Ykbaw4';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-$('#switchMode').onclick=()=>{register=!register;let f=$('#authForm');f.classList.remove('auth-refresh');void f.offsetWidth;f.classList.add('auth-refresh');$('#authTitle').textContent=register?'Создать аккаунт':'С возвращением';$('#authDesc').textContent=register?'Создай аккаунт и настрой своё рыночное пространство.':'Войди, чтобы открыть свой торговый терминал.';$('#nameField').classList.toggle('hidden',!register);$('#authSubmit').querySelector('span').textContent=register?'Создать аккаунт':'Войти в терминал';$('#password').autocomplete=register?'new-password':'current-password';$('#switchText').textContent=register?'Уже есть аккаунт?':'Нет аккаунта?';$('#switchMode').textContent=register?'Войти':'Создать аккаунт'};
+$('#switchMode').onclick=()=>{register=!register;const card=$('#auth .auth-card'),f=$('#authForm');card.classList.remove('auth-card-switch');f.classList.remove('auth-refresh');void card.offsetWidth;card.classList.add('auth-card-switch');f.classList.add('auth-refresh');$('#authTitle').textContent=register?'Создать аккаунт':'С возвращением';$('#authDesc').textContent=register?'Создай аккаунт и настрой своё рыночное пространство.':'Войди, чтобы открыть свой торговый терминал.';$('#nameField').classList.toggle('hidden',!register);$('#authSubmit').querySelector('span').textContent=register?'Создать аккаунт':'Войти в терминал';$('#password').autocomplete=register?'new-password':'current-password';$('#switchText').textContent=register?'Уже есть аккаунт?':'Нет аккаунта?';$('#switchMode').textContent=register?'Войти':'Создать аккаунт';setTimeout(()=>{card.classList.remove('auth-card-switch');f.classList.remove('auth-refresh')},650)};
 const V8_LEGAL_VERSIONS={terms:'0.1-preview',privacy:'0.1-preview',personal_data:'0.1-preview'};
 async function v8RequireLegalConsent(authUser){
  const required=Object.entries(V8_LEGAL_VERSIONS);
