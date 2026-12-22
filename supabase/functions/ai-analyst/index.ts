@@ -29,6 +29,10 @@ serve(async (req) => {
   const question = String(body.question || "").trim();
   if (question.length < 3 || question.length > 2000) return json({ error: "Question must be 3–2000 characters" }, 400);
 
+  const { data: quotaAllowed, error: quotaError } = await supabase.rpc("consume_ai_analyst_quota");
+  if (quotaError) return json({ error: "AI usage control is unavailable" }, 503);
+  if (!quotaAllowed) return json({ error: "Daily AI request limit reached. Try again tomorrow." }, 429);
+
   const market = JSON.stringify(body.market ?? {}).slice(0, 12000);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30000);
