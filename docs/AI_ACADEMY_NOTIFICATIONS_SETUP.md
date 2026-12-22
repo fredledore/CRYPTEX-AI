@@ -27,7 +27,7 @@ supabase secrets set OPENAI_MODEL=gpt-4.1-mini
 
 The function also uses the standard Supabase runtime variables. Keep the provider key in Supabase secrets only; never put it in HTML, APK, GitHub source, or a public client setting.
 
-The function requires a signed-in Supabase user, validates input length, applies a 30-second timeout, limits the market snapshot size, and returns a safe error when the provider is unavailable. Before public launch, add per-user rate limiting and usage monitoring to control cost and abuse.
+The function requires a signed-in Supabase user, enforces a server-side limit of 20 requests per UTC day per account, validates input length, applies a 30-second timeout, limits the market snapshot size, and returns a safe error when the provider is unavailable. Monitor provider usage and adjust the quota before public launch.
 
 ## 3. Academy
 
