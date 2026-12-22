@@ -655,6 +655,16 @@ $('#authSubmit').onclick=async()=>{
 const CRYPTEX_NATIVE_REDIRECT='com.cryptexai.app://login-callback';
 let nativeAuthCallbackBusy=false;
 function isNativeApp(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}
+let cryptexNativePluginsPromise=null;
+function getCryptexNativePlugins(){
+ if(!cryptexNativePluginsPromise){
+  cryptexNativePluginsPromise=Promise.all([
+   import('https://esm.sh/@capacitor/app@7.1.0'),
+   import('https://esm.sh/@capacitor/browser@7.0.2')
+  ]).then(([app,browser])=>({App:app.App,Browser:browser.Browser}));
+ }
+ return cryptexNativePluginsPromise;
+}
 async function handleNativeAuthUrl(callbackUrl){
  if(!callbackUrl||nativeAuthCallbackBusy)return;
  nativeAuthCallbackBusy=true;
@@ -679,8 +689,10 @@ async function handleNativeAuthUrl(callbackUrl){
  }catch(err){console.error('Native OAuth callback:',err);toast('Не удалось завершить вход Google. Попробуй ещё раз.');}
  finally{nativeAuthCallbackBusy=false;}
 }
-if(isNativeApp()&&window.Capacitor.Plugins?.App){
- window.Capacitor.Plugins.App.addListener('appUrlOpen',event=>handleNativeAuthUrl(event.url));
+if(isNativeApp()){
+ getCryptexNativePlugins().then(({App})=>{
+  App.addListener('appUrlOpen',event=>handleNativeAuthUrl(event.url));
+ }).catch(err=>{console.error('Native app listener:',err);toast('Не удалось подключить возврат из Google.');});
 }
 $('#googleAuth').onclick=async()=>{
  const native=isNativeApp();
@@ -689,9 +701,8 @@ $('#googleAuth').onclick=async()=>{
   const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo,skipBrowserRedirect:native}});
   if(error)throw error;
   if(native){
-   const browser=window.Capacitor.Plugins?.Browser;
-   if(!browser)throw new Error('Компонент браузера приложения не установлен');
-   await browser.open({url:data.url});
+   const {Browser}=await getCryptexNativePlugins();
+   await Browser.open({url:data.url});
   }
  }catch(err){console.error('Google sign-in:',err);toast(err.message||'Не удалось начать вход через Google');}
 };
