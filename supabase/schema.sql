@@ -143,3 +143,27 @@ with check (sender_id = auth.uid() and exists (select 1 from public.support_tick
 -- Safe migration for projects where profiles was created before cloud profile fields.
 alter table public.profiles add column if not exists bio text not null default '';
 alter table public.profiles add column if not exists telegram text not null default '';
+
+
+-- Support access grants: RLS policies above remain the row-level security boundary.
+grant select, insert on public.support_tickets to authenticated;
+grant update on public.support_tickets to authenticated;
+grant select, insert on public.support_messages to authenticated;
+
+-- Versioned legal-consent records. No client-side update/delete is permitted.
+create table if not exists public.legal_consents (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  document_type text not null check (document_type in ('terms','privacy','personal_data','marketing')),
+  document_version text not null,
+  accepted_at timestamptz not null default now(),
+  unique (user_id, document_type, document_version)
+);
+alter table public.legal_consents enable row level security;
+drop policy if exists "users read own legal consents" on public.legal_consents;
+create policy "users read own legal consents" on public.legal_consents
+for select to authenticated using (user_id = auth.uid());
+drop policy if exists "users insert own legal consents" on public.legal_consents;
+create policy "users insert own legal consents" on public.legal_consents
+for insert to authenticated with check (user_id = auth.uid());
+grant select, insert on public.legal_consents to authenticated;
