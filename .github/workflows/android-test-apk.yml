@@ -30,6 +30,12 @@ jobs:
       - name: Install dependencies
         working-directory: mobile
         run: npm install
+      - name: Bundle Supabase client for local Android loading
+        working-directory: mobile
+        run: |
+          mkdir -p www/vendor
+          cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/vendor/supabase.js
+          test -s www/vendor/supabase.js
       - name: Generate Android project
         working-directory: mobile
         run: npx cap add android
