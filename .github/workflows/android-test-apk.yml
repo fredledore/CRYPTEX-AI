@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - v9/minimal-luxury-global
       - v9/release-audit-fixes
     paths:
       - 'mobile/**'
@@ -17,7 +16,7 @@ jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout V9
+      - name: Checkout CRYPTEX AI
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -91,7 +90,7 @@ jobs:
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: CRYPTEX-AI-V9-debug-APK
+          name: CRYPTEX-AI-Android-test-APK
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
