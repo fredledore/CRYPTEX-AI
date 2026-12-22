@@ -38,7 +38,16 @@ The V9 security settings now call the `delete-account` Supabase Edge Function. T
 
 The app's delete button is not production-ready until this function is deployed and the end-to-end deletion test passes. Review legal retention/backup obligations before enabling permanent deletion.
 
-## 5. Security and remaining work
+## 5. Deploy support hardening migration
+
+The support UI now uses transactional RPC functions for ticket creation and replies. Apply `supabase/migrations/202612220001_support_hardening.sql` in the production Supabase SQL Editor (or through your controlled migration workflow) before using the updated app. The migration creates:
+
+- `create_support_ticket`: creates the ticket and its first message atomically, preventing empty tickets if message insertion fails;
+- `send_support_message`: verifies the authenticated user is the ticket owner or staff, rejects closed tickets, inserts the reply and updates status to `answered` for staff or `open` for the customer.
+
+The existing RLS policies remain the database access boundary. Test with separate ordinary-user and staff accounts. Do not assign staff roles to users for testing in production without explicit authorization.
+
+## 6. Security and remaining work
 - RLS is enabled on profiles, roles, referrals, support tickets and support messages.
 - Users can read/update only their own profile.
 - Users cannot grant or edit roles from the client. Role-management endpoints must be implemented as server-side functions that verify the current user has the owner role.
@@ -47,7 +56,7 @@ The app's delete button is not production-ready until this function is deployed 
 - The admin panel still needs secure server-side endpoints; do not expose service-role credentials in the client.
 - Never put a Supabase service_role key, Bybit private key, Telegram bot token, or Google OAuth Client Secret in HTML, APK assets, or GitHub.
 
-## 6. Testing
+## 7. Testing
 1. Finish the Supabase settings above and run the SQL schema.
 2. Open the deployed HTTPS preview (not the GitHub source-code page).
 3. Test email registration and sign-in, then Google sign-in.
