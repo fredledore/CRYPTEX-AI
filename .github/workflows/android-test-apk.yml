@@ -36,6 +36,30 @@ jobs:
       - name: Sync web app
         working-directory: mobile
         run: npx cap sync android
+      - name: Configure Android OAuth deep link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('mobile/android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          needle = '<action android:name="android.intent.action.MAIN" />'
+          if needle not in s:
+              raise SystemExit('Main activity intent filter not found')
+          start = s.find(needle)
+          activity_end = s.find('</activity>', start)
+          if activity_end < 0:
+              raise SystemExit('MainActivity closing tag not found')
+          block = '''
+                  <intent-filter android:autoVerify="false">
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="com.cryptexai.app" android:host="login-callback" />
+                  </intent-filter>
+          '''
+          s = s[:activity_end] + block + s[activity_end:]
+          p.write_text(s)
+          PY
       - name: Build debug APK
         working-directory: mobile/android
         run: ./gradlew assembleDebug
