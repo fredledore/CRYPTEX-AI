@@ -489,6 +489,7 @@ body{background:#f4f6f5!important;color:#17212b!important}
 .v9-modal-coin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #edf1ed;background:#fff;border-radius:10px;text-align:left;color:#26352d}
 .v9-modal-coin b{font-size:12px}.v9-modal-coin small{font-size:10px;color:#849089}.v9-modal-coin span{font-size:10px;color:#557465;font-weight:800}
 .v8-bottom.visible{background:#fffffff2!important;backdrop-filter:blur(16px);border-top:1px solid #e4eae5!important}.v8-bottom button{font-weight:650}
+.v9-chart-shell:fullscreen{width:100vw;height:100dvh;overflow:auto;border-radius:0!important;padding:clamp(10px,2vw,22px)!important;background:#f7f9f7!important}.v9-chart-shell:fullscreen .v9-chart-wrap{height:calc(100dvh - 260px);min-height:280px}.v9-chart-shell:fullscreen .v9-live-grid{padding-bottom:18px}
 @media(max-width:850px){.v9-home-lower{grid-template-columns:1fr}.v9-hero{grid-template-columns:minmax(0,1fr) minmax(210px,.7fr)}.v9-chart-wrap{height:380px}}
 @media(max-width:650px){.v9-home{gap:16px}.v9-hero{grid-template-columns:1fr;padding:20px;gap:14px}.v9-hero-price{display:grid;grid-template-columns:1fr auto;align-items:center;padding:13px 15px}.v9-hero-price .v9-price-divider{display:none}.v9-hero-price .v9-price-foot{grid-column:1/-1}.v9-overview-grid{gap:7px}.v9-overview-card{padding:12px 10px}.v9-overview-card strong{font-size:17px}.v9-overview-card span{font-size:9px}.v9-home-lower{grid-template-columns:1fr}.v9-quick-links{grid-template-columns:repeat(3,minmax(0,1fr))}.v9-quick-link{padding:10px}.v9-assets-summary{padding:16px}.v9-assets-summary strong{font-size:24px}.v9-assets-grid{grid-template-columns:1fr}.v9-market-list-head{display:none}.v9-market-row{grid-template-columns:minmax(0,1fr) auto auto;padding:11px 12px}.v9-market-row .v9-market-optional{display:none}.v9-market-row .v9-watch-toggle{grid-column:1/-1;justify-self:end;padding:5px 8px}.v9-chart-shell{padding:11px}.v9-chart-wrap{height:340px}.v9-chart-toolbar{align-items:flex-start;flex-direction:column}.v9-chart-toolbar>div{max-width:100%}.v9-chart-heading h1{font-size:20px}.v9-live-grid{grid-template-columns:1fr}.v9-chart-status{align-items:flex-start;flex-direction:column}.v9-page-head h1{font-size:22px}}
 @media(max-width:390px){.v9-overview-card small{font-size:9px}.v9-quick-link small{font-size:9px}.v9-chart-wrap{height:310px}.v9-trade-side{width:52px;flex-basis:52px}}
@@ -951,7 +952,7 @@ function v9MoverRow(a, compact) {
     (compact ? '' : '<span class="v9-change ' + v9PriceClass(a[3]) + '">' + v9Pct(a[3]) + '</span>') + '</button>';
 }
 function v9HomePage() {
-  const ready = v9Ready(), btc = v9BySymbol('BTC');
+  const ready = v9Ready(), btc = ready ? v9BySymbol('BTC') : null;
   const valid = ready ? assets.filter(function (a) { return Number.isFinite(Number(a[3])); }) : [];
   const up = valid.filter(function (a) { return Number(a[3]) > 0; }).length;
   const down = valid.filter(function (a) { return Number(a[3]) < 0; }).length;
@@ -1018,7 +1019,7 @@ marketPage = function () {
 
 function terminal() {
   const symbol = chartSymbol.replace(/USDT$/, '');
-  const active = v9BySymbol(symbol);
+  const active = v9Ready() ? v9BySymbol(symbol) : null;
   const options = assets.slice(0,80).map(function (a) {
     return '<option value="' + v9Safe(a[0]) + 'USDT" ' + (chartSymbol === a[0] + 'USDT' ? 'selected' : '') + '>' + v9Safe(a[0]) + ' / USDT</option>';
   }).join('');
