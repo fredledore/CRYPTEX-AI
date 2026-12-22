@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v9/minimal-luxury-global
+      - v9/release-audit-fixes
     paths:
       - 'mobile/**'
       - '.github/workflows/android-test-apk.yml'
