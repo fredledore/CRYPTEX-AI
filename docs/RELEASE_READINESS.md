@@ -1,6 +1,7 @@
 # CRYPTEX AI — RuStore release gate
 
-**Branch audited:** `v9/release-audit-fixes`  
+**Baseline audited:** `v9/release-audit-fixes`  
+**V10 development branch:** `v10/modern-glass`  
 **Scope:** source-level review of `mobile/www/index.html`, Capacitor configuration, Android build workflow and Supabase schema.  
 **Audit status:** NOT READY FOR PUBLIC RELEASE. This is not a device QA run, penetration test, legal opinion, or RuStore approval.
 
@@ -34,6 +35,14 @@
 - **Notifications:** in-app inbox, local Academy reminders and foreground Bybit-list announcements are in source. Remote push while the app is closed is not configured; Firebase Cloud Messaging, Android Firebase config, device-token registration and a trusted sender are still required.
 - **Portfolio:** current holdings are local tracker entries, not a synced brokerage account or wallet. Label clearly and do not imply custody or trading.
 - **Chart indicators:** verify that every visible indicator control actually calculates and renders the selected indicator.
+
+## V10 implementation status
+
+The V10 branch introduces a restrained emerald-glass visual layer, a compact market dashboard, a two-tool AI Analyst interface, improved email/password registration and recovery UX, persistent local Watchlist, turnover-weighted Market Heatmap, local portfolio valuation/allocation, and local price-alert triggers. These changes are source-level implementation only until the Android build and device checks pass.
+
+A new migration, `202612230002_v10_support_read_access.sql`, grants SELECT on support tickets/messages to authenticated users and adds participant/staff RLS read policies. Apply it after `202612220001_support_hardening.sql` in the target Supabase project. The migration does not grant direct writes; ticket creation and replies remain on the existing RPC path.
+
+V10 price alerts are currently stored on-device and checked after a Bybit market refresh. Android local notifications are attempted when permission is granted. They are not server-synced alerts or remote push notifications.
 
 ## New AI, Academy and notification work in `v9/release-audit-fixes`
 
