@@ -1,4 +1,4 @@
-# CRYPTEX AI V8 GLOBAL — Supabase setup
+# CRYPTEX AI V9 — Supabase setup
 
 The V8 preview now uses Supabase Auth for email/password and Google sign-in. The browser client uses only the Supabase publishable key.
 
@@ -25,7 +25,20 @@ The app currently supports:
 
 Email confirmation may be required depending on the Supabase Auth settings. If enabled, a new user must confirm the email before signing in.
 
-## 4. Security and remaining work
+## 4. Deploy account deletion
+
+The V9 security settings now call the `delete-account` Supabase Edge Function. The function source is `supabase/functions/delete-account/index.ts`.
+
+1. Install and authenticate the Supabase CLI in a trusted local environment.
+2. Link the correct production project: `supabase link --project-ref YOUR_PROJECT_REF`.
+3. Confirm the project has the required server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secrets. Supabase provides these to Edge Functions; never copy them into the app, source control, or chat.
+4. Deploy: `supabase functions deploy delete-account`.
+5. Verify the function is deployed to the same Supabase project configured in the app.
+6. Test with a disposable account. Confirm an unauthenticated request is rejected, a valid session can delete only its own account, and the Auth user plus related rows are removed according to the database foreign-key cascade and retention policy.
+
+The app's delete button is not production-ready until this function is deployed and the end-to-end deletion test passes. Review legal retention/backup obligations before enabling permanent deletion.
+
+## 5. Security and remaining work
 - RLS is enabled on profiles, roles, referrals, support tickets and support messages.
 - Users can read/update only their own profile.
 - Users cannot grant or edit roles from the client. Role-management endpoints must be implemented as server-side functions that verify the current user has the owner role.
@@ -34,7 +47,7 @@ Email confirmation may be required depending on the Supabase Auth settings. If e
 - The admin panel still needs secure server-side endpoints; do not expose service-role credentials in the client.
 - Never put a Supabase service_role key, Bybit private key, Telegram bot token, or Google OAuth Client Secret in HTML, APK assets, or GitHub.
 
-## 5. Testing
+## 6. Testing
 1. Finish the Supabase settings above and run the SQL schema.
 2. Open the deployed HTTPS preview (not the GitHub source-code page).
 3. Test email registration and sign-in, then Google sign-in.
