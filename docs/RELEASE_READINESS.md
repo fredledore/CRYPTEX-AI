@@ -1,6 +1,6 @@
 # CRYPTEX AI V9 — RuStore release gate
 
-**Branch audited:** `v9/minimal-luxury-global`  
+**Branch audited:** `v9/release-audit-fixes`  
 **Scope:** source-level review of `mobile/www/index.html`, Capacitor configuration, Android build workflow and Supabase schema.  
 **Audit status:** NOT READY FOR PUBLIC RELEASE. This is not a device QA run, penetration test, legal opinion, or RuStore approval.
 
