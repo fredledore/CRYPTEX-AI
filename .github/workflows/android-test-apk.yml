@@ -36,6 +36,24 @@ jobs:
           mkdir -p www/vendor
           cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/vendor/supabase.js
           test -s www/vendor/supabase.js
+      - name: Validate bundled app scripts
+        working-directory: mobile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('www/index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>', html, re.I)
+          if not scripts:
+              raise SystemExit('No inline application script found')
+          Path('/tmp/cryptex-inline.js').write_text('\\n'.join(scripts), encoding='utf-8')
+          vendor = Path('www/vendor/supabase.js')
+          if not vendor.is_file() or vendor.stat().st_size == 0:
+              raise SystemExit('Supabase browser bundle is missing')
+          if 'createClient' not in vendor.read_text(encoding='utf-8', errors='ignore'):
+              raise SystemExit('Supabase browser bundle does not expose createClient')
+          PY
+          node --check /tmp/cryptex-inline.js
       - name: Generate Android project
         working-directory: mobile
         run: npx cap add android
