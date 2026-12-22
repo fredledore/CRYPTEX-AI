@@ -1,6 +1,6 @@
 {
   "name": "cryptex-ai-mobile",
-  "version": "9.0.0",
+  "version": "10.0.0",
   "private": true,
   "description": "CRYPTEX AI Android test wrapper",
   "scripts": {
