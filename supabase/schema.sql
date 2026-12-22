@@ -1,4 +1,4 @@
--- CRYPTEX AI V8 GLOBAL — Supabase foundation
+-- CRYPTEX AI — Supabase foundation
 -- Run in Supabase SQL Editor. Replace the owner UUID in the final bootstrap statement.
 create extension if not exists pgcrypto;
 
