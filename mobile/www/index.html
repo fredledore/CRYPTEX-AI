@@ -1179,7 +1179,18 @@ function notificationsPage(){
 }
 function markAllNotificationsRead(){v8Set('appNotifications',notificationList().map(x=>({...x,read:true})));render()}
 function openAppNotification(id){const list=notificationList(),item=list.find(x=>x.id===id);if(!item)return;item.read=true;v8Set('appNotifications',list);page=item.target||'notifications';render()}
+let localNotificationActionListenerReady=false;
 async function initNotifications(){
+ if(isNativeApp()&&!localNotificationActionListenerReady){
+  try{
+   const LocalNotifications=await getCryptexLocalNotifications();
+   await LocalNotifications.addListener('localNotificationActionPerformed',event=>{
+    const target=event?.notification?.extra?.target;
+    if(target&&user){page=target;render()}
+   });
+   localNotificationActionListenerReady=true;
+  }catch(err){console.warn('Notification tap handler:',err)}
+ }
  await syncAnnouncementNotifications();
  const last=v8Get('academyLastActivity',0),done=v8Get('academyDone',[]);
  if(last&&Date.now()-last>48*60*60*1000&&done.length<V8.academy.length&&notificationPrefs().academy){
@@ -1188,7 +1199,7 @@ async function initNotifications(){
  }
 }
 
-function v8Go(p){if(p==='simulator'){toast('Этот раздел пока недоступен. Сейчас CRYPTEX AI — трекер рынка.');p='markets';}page=p;render();const grouped=['more','ai','radar','whales','academy','referral','support','profile','legal','admin','news','futures','backtest','screener','heatmap','simulator','signals','settings'];document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===(grouped.includes(p)?'more':p)));}
+function v8Go(p){if(p==='simulator'){toast('Этот раздел пока недоступен. Сейчас CRYPTEX AI — трекер рынка.');p='markets';}page=p;render();const grouped=['more','ai','radar','whales','academy','notifications','referral','support','profile','legal','admin','news','futures','backtest','screener','heatmap','simulator','signals','settings'];document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===(grouped.includes(p)?'more':p)));}
 function v8Head(title,sub){return `<div class="page-title"><div><h1>${title}</h1><div class="muted">${sub}</div></div><span class="v8-badge">CRYPTEX V9</span></div>`}
 function v9VideoInfo(){toast('Видеотека: подключение проверенных видеоматериалов — следующий этап.')}
 const ACADEMY_TRACKS=[
