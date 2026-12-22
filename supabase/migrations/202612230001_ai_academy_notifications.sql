@@ -39,3 +39,23 @@ revoke insert, delete on public.user_notifications from public, anon, authentica
 grant select, update on public.user_notifications to authenticated;
 revoke insert, update, delete on public.app_announcements from public, anon, authenticated;
 grant select on public.app_announcements to authenticated;
+
+-- Cloud-synced Academy progress. Local progress remains available as an offline fallback.
+create table if not exists public.academy_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  completed_lessons integer[] not null default '{}',
+  last_lesson integer not null default 0 check (last_lesson between 0 and 9),
+  last_activity timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.academy_progress enable row level security;
+drop policy if exists "users read own academy progress" on public.academy_progress;
+create policy "users read own academy progress" on public.academy_progress
+  for select to authenticated using (user_id = auth.uid());
+drop policy if exists "users insert own academy progress" on public.academy_progress;
+create policy "users insert own academy progress" on public.academy_progress
+  for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "users update own academy progress" on public.academy_progress;
+create policy "users update own academy progress" on public.academy_progress
+  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update on public.academy_progress to authenticated;
