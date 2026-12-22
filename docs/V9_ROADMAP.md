@@ -60,7 +60,7 @@
 
 ## Milestones
 - M0 — Branch and visual foundation: completed initial branch creation and first Minimal Luxury pass.
-- M1 — Core screens: apply the design system across all main and secondary screens while preserving V8 behavior.
+- M1 — Core screens: initial Market Intelligence home, compact market overview, Premium TradingView-style chart shell, redesigned live trade feed, and watchlist-based Assets screen implemented on the V9 branch. Browser/device regression and visual QA remain pending before M1 can be considered release-complete.
 - M2 — Academy: implement video player integration, chapter navigation, captions/transcripts, animated explainers, quiz and progress persistence.
 - M3 — Global preferences: locale/currency framework and responsive QA.
 - M4 — Notifications and admin: backend-backed delivery, owner-controlled roles, audit trail and security tests.
