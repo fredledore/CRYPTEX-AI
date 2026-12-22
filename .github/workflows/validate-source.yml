@@ -1,0 +1,41 @@
+name: Validate CRYPTEX AI V9 source
+on:
+  push:
+    branches:
+      - v9/release-audit-fixes
+    paths:
+      - 'mobile/www/index.html'
+      - 'mobile/package.json'
+      - 'supabase/functions/ai-analyst/**'
+      - 'supabase/migrations/**'
+      - '.github/workflows/validate-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate inline app JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('mobile/www/index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html, re.I)
+          if not scripts:
+              raise SystemExit('No inline JavaScript found')
+          Path('/tmp/cryptex-inline.js').write_text('\n'.join(scripts), encoding='utf-8')
+          PY
+          node --check /tmp/cryptex-inline.js
+      - name: Validate JSON manifests
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('mobile/package.json','utf8'))"
+      - name: Check AI function and migration are present
+        run: |
+          test -s supabase/functions/ai-analyst/index.ts
+          test -s supabase/migrations/202612230001_ai_academy_notifications.sql
