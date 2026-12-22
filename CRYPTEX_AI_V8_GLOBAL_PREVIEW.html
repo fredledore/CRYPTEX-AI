@@ -980,6 +980,15 @@ function openAdd() {
   v9RenderPicker('');
   const input = $('#v9CoinPicker');
   if (input) input.oninput = function () { v9RenderPicker(input.value); };
+  const list = $('#v9CoinPickerList');
+  if (list) list.onclick = function (e) {
+    const button = e.target.closest('[data-pick-symbol]');
+    if (!button) return;
+    const symbol = button.getAttribute('data-pick-symbol');
+    if (watch.includes(symbol)) { toast('Эта монета уже в списке наблюдения'); return; }
+    watch = watch.concat([symbol]); v9SaveWatch();
+    $('#modal').classList.add('hidden'); render();
+  };
 }
 function v9RenderPicker(query) {
   const host = $('#v9CoinPickerList');
@@ -1155,6 +1164,8 @@ renderOrderBook = function () {
   const meta = $('#orderBookMeta');
   if (meta) meta.textContent = bids[0] && asks[0] ? 'Спред ' + fmtMarketPrice(asks[0].price-bids[0].price) + ' USDT · Bybit Spot' : 'Стакан Bybit Spot';
 };
+const v9PreviousResizeDrawLayer = resizeDrawLayer;
+resizeDrawLayer = function () { v9PreviousResizeDrawLayer(); if (drawLayer && tool === 'cross') drawLayer.style.pointerEvents = 'none'; };
 const v9PreviousLoadMarkets = loadRealMarkets;
 loadRealMarkets = async function () {
   await v9PreviousLoadMarkets();
