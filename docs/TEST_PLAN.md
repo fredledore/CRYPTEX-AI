@@ -1,69 +1,51 @@
-# CRYPTEX AI V8 — manual test plan
+# CRYPTEX AI V9 — release test plan
 
-Run these checks on the deployed HTTPS preview and, after Android packaging exists, repeat the applicable checks on a physical Android device.
+Run on a deployed HTTPS preview and on at least one physical Android device using the exact candidate build. Record device, Android version, build SHA, date, result and evidence.
 
-## Authentication
-
+## Authentication and account lifecycle
 - [ ] Register with a new email and valid password.
-- [ ] Verify the configured email-confirmation behavior.
+- [ ] Verify configured email-confirmation behavior and resend/error states.
 - [ ] Sign in with email/password.
-- [ ] Sign in with Google from the exact production origin.
-- [ ] Refresh the page and confirm the session is restored.
-- [ ] Sign out and confirm protected pages are no longer available.
-- [ ] Test expired/revoked sessions and network failures.
+- [ ] Sign in with Google from the installed Android app and verify return through `com.cryptexai.app://login-callback`.
+- [ ] Verify wrong password, duplicate email, offline and server-error handling.
+- [ ] Restore session after app restart; sign out and verify protected UI is inaccessible.
+- [ ] Test expired/revoked sessions and password recovery.
+- [ ] Verify account deletion through a server-side endpoint, including Auth user and associated cloud records. Current local-only cleanup is NOT a passing result.
 
-## Profile and consent
-
-- [ ] Load profile fields from Supabase.
-- [ ] Update name, bio, and Telegram; refresh and verify persistence.
-- [ ] Test empty/long/invalid values and database errors.
-- [ ] Verify consent gate behavior for a new user and previously accepted versions.
-- [ ] Verify consent rows are stored with the correct user ID and document version.
-- [ ] Confirm legal documents shown to users are final, not preview text, before production.
+## Legal and privacy
+- [ ] Replace every `0.1-preview` consent version with approved, final version identifiers.
+- [ ] Verify final terms/privacy/personal-data texts and operator/contact details.
+- [ ] Verify separate required and optional consent behavior.
+- [ ] Verify consent rows record correct user, document type, version and timestamp.
+- [ ] Verify withdrawal and data-subject request handling.
 
 ## Market data and chart
-
-- [ ] Load Bybit spot tickers and verify symbol/price formatting.
-- [ ] Open chart and confirm historical candles load.
-- [ ] Confirm WebSocket kline, trade, and order-book updates.
-- [ ] Switch symbols and intervals repeatedly; confirm old streams close.
+- [ ] Verify Bybit Spot tickers, price, 24-hour change and symbol labels.
+- [ ] Verify historical candles, WebSocket updates, order book and recent trades.
+- [ ] Switch symbols and intervals repeatedly; verify old subscriptions close and old data clears.
 - [ ] Simulate offline/network interruption and verify reconnect/error state.
-- [ ] Test fullscreen, drawing tools, and small-screen layout.
-- [ ] Confirm the UI does not present stale/mock values as live data.
+- [ ] Verify no stale or example values are presented as live.
+- [ ] Verify chart axes, fullscreen, drawing tools and all visible indicator controls on small screens.
 
-## Academy and navigation
+## Navigation and modules
+- [ ] Open every visible navigation item and secondary module.
+- [ ] Ensure unfinished AI/news/futures/backtesting features are either hidden or clearly marked unavailable.
+- [ ] Verify simulator never submits real orders and clearly identifies simulated data.
+- [ ] Verify portfolio is clearly described as a local tracker, not a connected wallet/exchange account.
+- [ ] Verify academy lesson, quiz, progress and modal behavior.
 
-- [ ] Open every academy lesson.
-- [ ] Test quiz correct/incorrect/no-answer states.
-- [ ] Complete a lesson, refresh, and verify expected progress behavior.
-- [ ] Close lesson using all close controls and Escape.
-- [ ] Test all five bottom navigation items and every secondary section.
-- [ ] Verify back navigation and modal behavior on Android.
-
-## Support and roles
-
-- [ ] User A creates a ticket and sends a message.
+## Support, referrals and roles
+- [ ] User A creates a ticket and sends messages.
 - [ ] User B cannot read or modify User A's ticket/messages.
-- [ ] Staff can view assigned support tickets and reply.
-- [ ] Staff can update allowed ticket statuses only.
-- [ ] Ordinary users cannot perform staff actions by calling the database/API directly.
-- [ ] Verify notification delivery, rate limits, and abuse handling once implemented.
+- [ ] Staff reply and status changes are authorized server-side and persist.
+- [ ] Ordinary users cannot perform staff actions through direct API/database requests.
+- [ ] Referral attribution, duplicate/self-referral rejection and reward ledger are server-side, or the feature is hidden.
+- [ ] Notifications are delivered on Android when the app is backgrounded, if push is advertised.
 
-## Referral, deletion, and admin
-
-- [ ] Referral links attribute a new account server-side (currently not implemented).
-- [ ] Self-referral and duplicate attribution are rejected (currently not implemented).
-- [ ] Account deletion removes/deactivates the cloud account and handles related records (currently not implemented).
-- [ ] Admin endpoint authenticates the session and checks server-side roles (endpoint currently absent).
-- [ ] Owner-only role assignment/revocation is enforced server-side (currently not implemented).
-
-## Android / RuStore
-
-- [ ] Confirm package ID matches the RuStore pre-order.
-- [ ] Build and install a debug APK.
-- [ ] Test cold start, splash, back button, keyboard, safe areas, orientation, and network loss.
-- [ ] Build a signed release artifact.
-- [ ] Verify versionCode/versionName and signing certificate.
-- [ ] Upload to RuStore test track and verify installation/update before production.
-
-Record device, OS version, app build, test date, result, and screenshots/logs for every failed check.
+## Android and RuStore
+- [ ] Verify package ID and versionCode/versionName.
+- [ ] Test cold start, splash, Android back, keyboard, safe areas, orientation and process recreation.
+- [ ] Verify app icon and launcher label.
+- [ ] Build and verify signed release artifact.
+- [ ] Install from RuStore test track and verify first install and update.
+- [ ] Verify privacy/data-safety declarations match actual SDKs and data flows.
