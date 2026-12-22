@@ -1,4 +1,4 @@
-# CRYPTEX AI V9 — release test plan
+# CRYPTEX AI — release test plan
 
 Run on a deployed HTTPS preview and on at least one physical Android device using the exact candidate build. Record device, Android version, build SHA, date, result and evidence.
 
