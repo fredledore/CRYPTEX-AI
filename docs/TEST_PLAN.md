@@ -10,7 +10,7 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 - [ ] Verify wrong password, duplicate email, offline and server-error handling.
 - [ ] Restore session after app restart; sign out and verify protected UI is inaccessible.
 - [ ] Test expired/revoked sessions and password recovery.
-- [ ] Verify account deletion through a server-side endpoint, including Auth user and associated cloud records. Current local-only cleanup is NOT a passing result.
+- [ ] Deploy `supabase/functions/delete-account/index.ts` to the production Supabase project, then verify the in-app delete flow removes the authenticated Auth user and associated cloud records. Confirm unauthenticated/expired tokens are rejected and retention exceptions are handled. Undeployed function or local-only cleanup is NOT a passing result.
 
 ## Legal and privacy
 - [ ] Replace every `0.1-preview` consent version with approved, final version identifiers.
