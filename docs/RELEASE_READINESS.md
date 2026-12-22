@@ -1,4 +1,4 @@
-# CRYPTEX AI V9 — RuStore release gate
+# CRYPTEX AI — RuStore release gate
 
 **Branch audited:** `v9/release-audit-fixes`  
 **Scope:** source-level review of `mobile/www/index.html`, Capacitor configuration, Android build workflow and Supabase schema.  
@@ -77,4 +77,4 @@ See [RUSTORE_RELEASE_OWNER_INPUTS.md](RUSTORE_RELEASE_OWNER_INPUTS.md). Do not i
 
 ## Conclusion
 
-The V9 branch contains a substantial app interface and Android debug packaging path, but it is not a production-ready RuStore release. A successful debug build alone does not establish legal, security, OAuth, account-deletion, signing or device-QA readiness.
+The current CRYPTEX AI branch contains a substantial app interface and Android debug packaging path, but it is not a production-ready RuStore release. A successful debug build alone does not establish legal, security, OAuth, account-deletion, signing or device-QA readiness.
