@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v9/release-audit-fixes
+      - v10/modern-glass
     paths:
       - 'mobile/**'
       - '.github/workflows/android-test-apk.yml'
