@@ -644,12 +644,56 @@ $('#authSubmit').onclick=async()=>{
    if(error)throw error;
    await loadCloudProfile(data.user);
   }
- }catch(err){toast(err.message||'Ошибка авторизации');}
+ }catch(err){
+   const msg=String(err?.message||'');
+   if(/rate limit|email rate|too many requests/i.test(msg))toast('Лимит писем Supabase исчерпан. Подожди и попробуй позже или используй Google.');
+   else if(/user already registered/i.test(msg))toast('Этот email уже зарегистрирован. Переключись на «Войти».');
+   else toast(msg||'Ошибка авторизации');
+  }
  finally{btn.disabled=false;}
 };
+const CRYPTEX_NATIVE_REDIRECT='com.cryptexai.app://login-callback';
+let nativeAuthCallbackBusy=false;
+function isNativeApp(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}
+async function handleNativeAuthUrl(callbackUrl){
+ if(!callbackUrl||nativeAuthCallbackBusy)return;
+ nativeAuthCallbackBusy=true;
+ try{
+  const parsed=new URL(callbackUrl);
+  const code=parsed.searchParams.get('code');
+  if(code){
+   const {data,error}=await supabaseClient.auth.exchangeCodeForSession(callbackUrl);
+   if(error)throw error;
+   if(data.user)await loadCloudProfile(data.user);
+  }else{
+   const hash=new URLSearchParams((parsed.hash||'').replace(/^#/,''));
+   const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token');
+   if(access_token&&refresh_token){
+    const {data,error}=await supabaseClient.auth.setSession({access_token,refresh_token});
+    if(error)throw error;
+    if(data.user)await loadCloudProfile(data.user);
+   }else if(parsed.searchParams.get('error_description')){
+    toast(decodeURIComponent(parsed.searchParams.get('error_description').replace(/\\+/g,' ')));
+   }
+  }
+ }catch(err){console.error('Native OAuth callback:',err);toast('Не удалось завершить вход Google. Попробуй ещё раз.');}
+ finally{nativeAuthCallbackBusy=false;}
+}
+if(isNativeApp()&&window.Capacitor.Plugins?.App){
+ window.Capacitor.Plugins.App.addListener('appUrlOpen',event=>handleNativeAuthUrl(event.url));
+}
 $('#googleAuth').onclick=async()=>{
- try{const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});if(error)throw error;}
- catch(err){toast(err.message||'Не удалось начать вход через Google');}
+ const native=isNativeApp();
+ try{
+  const redirectTo=native?CRYPTEX_NATIVE_REDIRECT:location.href;
+  const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo,skipBrowserRedirect:native}});
+  if(error)throw error;
+  if(native){
+   const browser=window.Capacitor.Plugins?.Browser;
+   if(!browser)throw new Error('Компонент браузера приложения не установлен');
+   await browser.open({url:data.url});
+  }
+ }catch(err){console.error('Google sign-in:',err);toast(err.message||'Не удалось начать вход через Google');}
 };
 async function showApp(){
  if(!user)return;
