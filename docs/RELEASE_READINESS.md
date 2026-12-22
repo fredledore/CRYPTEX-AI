@@ -35,6 +35,14 @@
 - **Portfolio:** current holdings are local tracker entries, not a synced brokerage account or wallet. Label clearly and do not imply custody or trading.
 - **Chart indicators:** verify that every visible indicator control actually calculates and renders the selected indicator.
 
+## Source audit changes in `v9/release-audit-fixes`
+
+- Supabase initialization now fails visibly instead of aborting the rest of the app script; auth buttons show a useful error if the local SDK is missing.
+- The Android workflow bundles the Supabase browser SDK and runs `node --check` against the inline app script before building.
+- Google OAuth now checks both warm deep-link callbacks and cold-start launch URLs. Physical-device OAuth still requires verification.
+- Initial market assets no longer contain sample prices; the UI waits for real Bybit data.
+- Support ticket/message writes are restricted to transactional RPC functions; direct table inserts are revoked. Direct referral inserts are disabled until server-side attribution exists.
+
 ## Security and privacy checks
 
 - Keep only the Supabase publishable/anon key in the client. Never embed service-role keys, OAuth client secrets, Telegram bot tokens or private exchange keys.
