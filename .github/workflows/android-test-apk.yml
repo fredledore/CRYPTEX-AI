@@ -2,6 +2,12 @@ name: Build CRYPTEX AI Android test APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android-test-apk.yml'
   push:
     branches:
       - v9/release-audit-fixes
