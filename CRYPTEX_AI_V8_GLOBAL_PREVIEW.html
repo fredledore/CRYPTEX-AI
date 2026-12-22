@@ -1248,10 +1248,11 @@ renderHoldings = function () {};
 
 /* V9 final product pass: tracker-first home, no fake portfolio/demo balance */
 homePage = function () {
-  const btc = typeof v9BySymbol === 'function' ? v9BySymbol('BTC') : assets.find(function(a){return a[0]==='BTC';});
-  const sorted = assets.slice().sort(function(a,b){return Number(b[3])-Number(a[3]);});
+  const ready = typeof v9Ready === 'function' && v9Ready();
+  const btc = ready && typeof v9BySymbol === 'function' ? v9BySymbol('BTC') : null;
+  const sorted = ready ? assets.filter(function(a){return Number.isFinite(Number(a[3]));}).slice().sort(function(a,b){return Number(b[3])-Number(a[3]);}) : [];
   const top = sorted.slice(0,5);
-  const best = sorted[0];
+  const best = sorted[0] || null;
   const worst = sorted.length ? sorted[sorted.length-1] : null;
   const price = btc ? money(btc[2]) : '—';
   const change = btc ? v9Pct(btc[3]) : 'Ожидание данных';
@@ -1263,8 +1264,8 @@ homePage = function () {
   return '<div class="v9-home">'+
     '<section class="v9-home-hero"><div><div class="v9-home-kicker">CRYPTEX AI · MARKET INTELLIGENCE</div><h1>Рынок. Данные. Понимание.</h1><p>Следи за крипторынком, сравнивай динамику активов и изучай движение цен на основе публичных данных Bybit.</p><div class="v9-home-actions"><button onclick="page=\'terminal\';render()">Открыть график <span>→</span></button><button onclick="page=\'markets\';render()">Все рынки</button></div></div><div class="v9-home-hero-mark"><b>CX</b><span>MARKET INTELLIGENCE</span></div></section>'+
     '<div class="v9-home-section"><div><h2>Обзор рынка</h2><p>Ключевые показатели без лишних деталей</p></div><button onclick="loadRealMarkets()">↻ Обновить данные</button></div>'+
-    '<section class="v9-home-metrics"><article class="v9-home-metric"><small>BTC / USDT</small><strong>'+price+'</strong><span class="'+changeClass+'">'+change+' за 24ч</span></article><article class="v9-home-metric"><small>Доступно рынков</small><strong>'+assets.length+'</strong><span>Публичные пары Bybit Spot</span></article><article class="v9-home-metric"><small>В списке наблюдения</small><strong>'+watched+'</strong><span>Монет добавлено</span></article></section>'+
-    '<section class="v9-home-columns"><article class="v9-home-panel"><h3>Движение рынка <span class="muted" style="font-weight:400">· 24ч</span></h3>'+(rows||'<div class="v9-data-empty">Загружаем публичные котировки Bybit…</div>')+'</article>'+
+    '<section class="v9-home-metrics"><article class="v9-home-metric"><small>BTC / USDT</small><strong>'+price+'</strong><span class="'+changeClass+'">'+change+' за 24ч</span></article><article class="v9-home-metric"><small>Доступно рынков</small><strong>'+(ready?assets.length:'—')+'</strong><span>'+(ready?'Публичные пары Bybit Spot':'Ожидание котировок Bybit')+'</span></article><article class="v9-home-metric"><small>В списке наблюдения</small><strong>'+watched+'</strong><span>Монет добавлено</span></article></section>'+
+    '<section class="v9-home-columns"><article class="v9-home-panel"><h3>Движение рынка <span class="muted" style="font-weight:400">· 24ч</span></h3>'+(ready&&rows?rows:'<div class="v9-data-empty">Загружаем публичные котировки Bybit. До ответа биржи цены не показываются.</div>')+'</article>'+
     '<article class="v9-home-panel"><h3>Быстрый доступ</h3><div class="v9-home-shortcuts"><button class="v9-home-shortcut" onclick="page=\'markets\';render()"><i>⌕</i><span><b>Рынки</b><small>Найти монету</small></span></button><button class="v9-home-shortcut" onclick="page=\'portfolio\';render()"><i>☆</i><span><b>Мои активы</b><small>Список наблюдения</small></span></button><button class="v9-home-shortcut" onclick="page=\'ai\';render()"><i>✧</i><span><b>AI Analyst</b><small>Технический анализ</small></span></button><button class="v9-home-shortcut" onclick="page=\'heatmap\';render()"><i>▦</i><span><b>Market Heatmap</b><small>Карта изменений</small></span></button></div></article></section>'+
     '<div class="v9-home-note">CRYPTEX AI сейчас работает как трекер и аналитическая платформа: здесь нет выдуманных балансов, пополнений или реальных торговых операций. Добавляй монеты в наблюдение и следи за их рыночной стоимостью.</div>'+
     '<div class="v9-home-section"><div><h2>Самые заметные изменения</h2><p>Лидеры роста и снижения среди загруженных пар</p></div><button onclick="page=\'markets\';render()">Открыть рынки →</button></div>'+
