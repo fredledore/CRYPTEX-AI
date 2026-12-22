@@ -928,6 +928,7 @@ async function loadCloudProfile(authUser){
  if(data?.display_name) displayName=data.display_name;
  user={id:authUser.id,email:authUser.email,name:displayName,bio:data?.bio||'',telegram:data?.telegram||'',createdAt:data?.created_at||authUser.created_at,referralCode:data?.referral_code||''};
  await v8RequireLegalConsent(authUser);
+ await v10LoadCloudWatchlist(authUser.id);
  showApp();
 }
 $('#authSubmit').onclick=async()=>{
@@ -1719,6 +1720,7 @@ function v10ToggleWatch(symbol){
  if(!key)return;
  watch=watch.includes(key)?watch.filter(x=>x!==key):[...watch,key].slice(-100);
  v9SaveWatch();
+ v10SyncCloudWatchlist();
  render();
 }
 function v10MarketRows(query){
@@ -1793,6 +1795,21 @@ notificationsPage=function(){
 };
 
 openAppNotification=function(id){const list=notificationList(),item=list.find(x=>String(x.id)===String(id));if(!item)return;item.read=true;v8Set('appNotifications',list);page=item.target||'notifications';render()};
+
+async function v10LoadCloudWatchlist(userId){
+ if(!supabaseClient||!userId)return;
+ try{
+  const {data,error}=await supabaseClient.from('user_watchlist_items').select('symbol').eq('user_id',userId);
+  if(error){console.warn('Cloud Watchlist unavailable; using local copy:',error.message);return}
+  if(Array.isArray(data)&&data.length){watch=data.map(x=>String(x.symbol||'').toUpperCase()).filter(Boolean).slice(0,100);v9SaveWatch()}
+  else if(Array.isArray(watch)&&watch.length)await v10SyncCloudWatchlist(userId);
+ }catch(e){console.warn('Cloud Watchlist:',e)}
+}
+async function v10SyncCloudWatchlist(userId){
+ const target=userId||user?.id;if(!supabaseClient||!target)return;
+ try{const {error}=await supabaseClient.rpc('replace_user_watchlist',{p_symbols:watch});if(error)console.warn('Watchlist sync failed:',error.message)}
+ catch(e){console.warn('Watchlist sync failed:',e)}
+}
 
 function playAuthEntrance(){
  const auth=$('#auth');
