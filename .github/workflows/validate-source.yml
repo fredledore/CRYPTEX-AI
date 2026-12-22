@@ -35,6 +35,12 @@ jobs:
       - name: Validate JSON manifests
         run: |
           node -e "JSON.parse(require('fs').readFileSync('mobile/package.json','utf8'))"
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check AI Edge Function
+        run: deno check supabase/functions/ai-analyst/index.ts
       - name: Check AI function and migration are present
         run: |
           test -s supabase/functions/ai-analyst/index.ts
