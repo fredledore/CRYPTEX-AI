@@ -1,6 +1,6 @@
 # CRYPTEX AI
 
-CRYPTEX AI is a mobile-first cryptocurrency market and analytics application. The active development branch is `v9/release-audit-fixes`.
+CRYPTEX AI is a mobile-first cryptocurrency market and analytics application. The active V10 development branch is `v10/modern-glass`; the V9 baseline remains preserved.
 
 ## Main application
 
@@ -9,6 +9,10 @@ CRYPTEX AI is a mobile-first cryptocurrency market and analytics application. Th
 - Application ID: `com.cryptexai.app`
 - Supabase schema and migrations: `supabase/`
 - Android test build: `.github/workflows/android-test-apk.yml`
+
+## V10 development direction
+
+V10 is being implemented on `v10/modern-glass` with a restrained emerald glass visual system, a minimalist market dashboard, two AI Analyst tools (Market Scenarios and Coin Analysis), and a redesigned authentication flow. Existing Bybit, Supabase and OpenAI integrations must be preserved. New features are being introduced in staged commits and must not be described as production-ready until backend migrations and end-to-end tests pass.
 
 ## Current product scope
 
