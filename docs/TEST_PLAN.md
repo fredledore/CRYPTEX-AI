@@ -35,9 +35,13 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 - [ ] Verify academy lesson, quiz, progress and modal behavior.
 
 ## Support, referrals and roles
-- [ ] User A creates a ticket and sends messages.
+- [ ] Apply support migration `202612220001_support_hardening.sql` in the production Supabase project.
+- [ ] User A creates a ticket; verify the first message and ticket are created atomically (no empty ticket on failure).
+- [ ] User A sends a reply; verify ticket status returns to `open`.
 - [ ] User B cannot read or modify User A's ticket/messages.
-- [ ] Staff reply and status changes are authorized server-side and persist.
+- [ ] Staff reply uses the support RPC, changes status to `answered`, and persists.
+- [ ] Staff can update ticket status; ordinary users cannot change status even through direct API calls.
+- [ ] Closed tickets reject new messages; verify UI explains the restriction.
 - [ ] Ordinary users cannot perform staff actions through direct API/database requests.
 - [ ] Referral attribution, duplicate/self-referral rejection and reward ledger are server-side, or the feature is hidden.
 - [ ] Notifications are delivered on Android when the app is backgrounded, if push is advertised.
