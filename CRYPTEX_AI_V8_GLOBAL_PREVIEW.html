@@ -336,12 +336,26 @@ const SUPABASE_URL='https://fslmcxlsfmqbdpprryob.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_GZfkLy4MKqhQdDbjN520iQ_z_Ykbaw4';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 $('#switchMode').onclick=()=>{register=!register;let f=$('#authForm');f.classList.remove('auth-refresh');void f.offsetWidth;f.classList.add('auth-refresh');$('#authTitle').textContent=register?'Создать аккаунт':'С возвращением';$('#authDesc').textContent=register?'Создай аккаунт и настрой своё рыночное пространство.':'Войди, чтобы открыть свой торговый терминал.';$('#nameField').classList.toggle('hidden',!register);$('#authSubmit').querySelector('span').textContent=register?'Создать аккаунт':'Войти в терминал';$('#password').autocomplete=register?'new-password':'current-password';$('#switchText').textContent=register?'Уже есть аккаунт?':'Нет аккаунта?';$('#switchMode').textContent=register?'Войти':'Создать аккаунт'};
+const V8_LEGAL_VERSIONS={terms:'0.1-preview',privacy:'0.1-preview',personal_data:'0.1-preview'};
+async function v8RequireLegalConsent(authUser){
+ const required=Object.entries(V8_LEGAL_VERSIONS);
+ const {data,error}=await supabaseClient.from('legal_consents').select('document_type,document_version').eq('user_id',authUser.id);
+ if(error){console.warn('Legal consent storage:',error.message);toast('Согласия пока не подключены: выполни новую миграцию Supabase');return;}
+ const accepted=new Set((data||[]).map(x=>x.document_type+'@'+x.document_version));
+ if(required.every(([type,version])=>accepted.has(type+'@'+version)))return;
+ let gate=document.getElementById('v8ConsentGate');
+ if(!gate){gate=document.createElement('div');gate.id='v8ConsentGate';gate.style.cssText='position:fixed;inset:0;z-index:99999;background:#050b16ed;backdrop-filter:blur(14px);display:grid;place-items:center;padding:18px';document.body.appendChild(gate)}
+ gate.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;background:#111d30;border:1px solid #344a69;border-radius:20px;padding:22px;color:#eef4ff;box-shadow:0 24px 80px #0009"><div style="font-size:11px;letter-spacing:2px;color:#91a9d2">CRYPTEX AI · LEGAL</div><h2 style="margin:8px 0">Перед началом работы</h2><p style="color:#aab8cd">Ознакомься с документами и подтверди обязательные согласия. Без подтверждения перейти в аккаунт нельзя.</p><div style="display:grid;gap:12px;margin:18px 0"><label style="display:flex;gap:10px;align-items:flex-start"><input id="v8AgreeTerms" type="checkbox" style="margin-top:4px"><span>Принимаю <a href="#" onclick="event.preventDefault();v8Go(\\'legal\\')" style="color:#9dbbff">Пользовательское соглашение</a>.</span></label><label style="display:flex;gap:10px;align-items:flex-start"><input id="v8AgreePrivacy" type="checkbox" style="margin-top:4px"><span>Ознакомлен(а) с <a href="#" onclick="event.preventDefault();v8Go(\\'legal\\')" style="color:#9dbbff">Политикой конфиденциальности</a>.</span></label><label style="display:flex;gap:10px;align-items:flex-start"><input id="v8AgreePersonal" type="checkbox" style="margin-top:4px"><span>Даю согласие на обработку персональных данных в целях работы аккаунта и предоставления функций сервиса.</span></label><label style="display:flex;gap:10px;align-items:flex-start;color:#aab8cd"><input id="v8AgreeMarketing" type="checkbox" style="margin-top:4px"><span>Хочу получать новости и предложения CRYPTEX AI (необязательно).</span></label></div><p style="font-size:11px;color:#8294af">Версии документов: 0.1-preview. Тексты требуют заполнения сведениями об операторе и юридической проверки до публичного запуска.</p><button id="v8ConsentAccept" class="v8-primary" style="width:100%">Подтвердить и продолжить</button></div>';
+ const btn=document.getElementById('v8ConsentAccept');
+ btn.onclick=async()=>{if(!document.getElementById('v8AgreeTerms').checked||!document.getElementById('v8AgreePrivacy').checked||!document.getElementById('v8AgreePersonal').checked){toast('Подтверди все три обязательных пункта');return}btn.disabled=true;const rows=required.map(([document_type,document_version])=>({user_id:authUser.id,document_type,document_version}));if(document.getElementById('v8AgreeMarketing').checked)rows.push({user_id:authUser.id,document_type:'marketing',document_version:V8_LEGAL_VERSIONS.privacy});const {error:saveError}=await supabaseClient.from('legal_consents').insert(rows);if(saveError&&saveError.code!=='23505'){btn.disabled=false;toast('Не удалось сохранить согласия: '+saveError.message);return}gate.remove();toast('Согласия сохранены');};
+}
 async function loadCloudProfile(authUser){
  let displayName=authUser.user_metadata?.name||authUser.user_metadata?.full_name||authUser.email?.split('@')[0]||'Trader';
  const {data,error}=await supabaseClient.from('profiles').select('display_name,bio,telegram,created_at,referral_code').eq('id',authUser.id).maybeSingle();
  if(error) console.warn('Profile read:',error.message);
  if(data?.display_name) displayName=data.display_name;
  user={id:authUser.id,email:authUser.email,name:displayName,bio:data?.bio||'',telegram:data?.telegram||'',createdAt:data?.created_at||authUser.created_at,referralCode:data?.referral_code||''};
+ await v8RequireLegalConsent(authUser);
  showApp();
 }
 $('#authSubmit').onclick=async()=>{
