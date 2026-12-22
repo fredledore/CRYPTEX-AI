@@ -6,7 +6,8 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 - [ ] Register with a new email and valid password.
 - [ ] Verify configured email-confirmation behavior and resend/error states.
 - [ ] Sign in with email/password.
-- [ ] Sign in with Google from the installed Android app and verify return through `com.cryptexai.app://login-callback`.
+- [ ] Sign in with Google from the installed Android app; verify both warm return (`appUrlOpen`) and cold-start return (`getLaunchUrl`) through `com.cryptexai.app://login-callback`.
+- [ ] Verify missing local Supabase SDK shows a visible startup error instead of leaving all auth controls inert.
 - [ ] Verify wrong password, duplicate email, offline and server-error handling.
 - [ ] Restore session after app restart; sign out and verify protected UI is inaccessible.
 - [ ] Test expired/revoked sessions and password recovery.
@@ -24,7 +25,7 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 - [ ] Verify historical candles, WebSocket updates, order book and recent trades.
 - [ ] Switch symbols and intervals repeatedly; verify old subscriptions close and old data clears.
 - [ ] Simulate offline/network interruption and verify reconnect/error state.
-- [ ] Verify no stale or example values are presented as live.
+- [ ] Verify no stale or example values are presented as live; before the first successful Bybit response, market lists must show a loading/empty state, never seeded prices.
 - [ ] Verify chart axes, fullscreen, drawing tools and all visible indicator controls on small screens.
 
 ## Navigation and modules
@@ -37,6 +38,8 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 ## Support, referrals and roles
 - [ ] Apply support migration `202612220001_support_hardening.sql` in the production Supabase project.
 - [ ] User A creates a ticket; verify the first message and ticket are created atomically (no empty ticket on failure).
+- [ ] Direct INSERT attempts against `support_tickets` and `support_messages` fail for authenticated users; only the RPC functions can write.
+- [ ] Direct referral INSERT attempts fail until a trusted server-side referral workflow is implemented.
 - [ ] User A sends a reply; verify ticket status returns to `open`.
 - [ ] User B cannot read or modify User A's ticket/messages.
 - [ ] Staff reply uses the support RPC, changes status to `answered`, and persists.
@@ -53,3 +56,17 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 - [ ] Build and verify signed release artifact.
 - [ ] Install from RuStore test track and verify first install and update.
 - [ ] Verify privacy/data-safety declarations match actual SDKs and data flows.
+
+
+## AI Analyst, Academy and notification acceptance
+
+- [ ] Apply `202612230001_ai_academy_notifications.sql` to the target Supabase project.
+- [ ] Deploy `ai-analyst` and set `OPENAI_API_KEY` / `OPENAI_MODEL` as server-side Supabase secrets.
+- [ ] Verify AI requests require a valid session and stop at 20 requests per UTC day per account.
+- [ ] Verify AI provider timeout, unavailable key, quota exhaustion and malformed input are handled without exposing secrets.
+- [ ] Verify all three Academy tracks, lesson quiz completion, resume state and cloud sync across two devices.
+- [ ] Verify the new-user course welcome notification and the delayed course reminder on Android after permission is granted.
+- [ ] Verify published announcements appear once in the notification inbox.
+- [ ] Verify new symbols detected after the first Bybit market baseline create a notification; confirm this is a newly detected tracked symbol, not proof of a just-listed token.
+- [ ] Verify notification preferences, read state and per-user isolation.
+- [ ] Do not claim closed-app remote push until Firebase Cloud Messaging, device-token registration and a trusted server sender are configured and tested.

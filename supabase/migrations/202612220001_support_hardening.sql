@@ -74,3 +74,14 @@ revoke all on function public.create_support_ticket(text,text) from public, anon
 revoke all on function public.send_support_message(uuid,text) from public, anon;
 grant execute on function public.create_support_ticket(text,text) to authenticated;
 grant execute on function public.send_support_message(uuid,text) to authenticated;
+
+-- Prevent direct table writes from bypassing the transactional RPC validation.
+-- SECURITY DEFINER RPCs above perform these inserts using the function owner's privileges.
+drop policy if exists "tickets create own" on public.support_tickets;
+drop policy if exists "messages send as self on own ticket" on public.support_messages;
+revoke insert on public.support_tickets from public, anon, authenticated;
+revoke insert on public.support_messages from public, anon, authenticated;
+
+-- Referral attribution is preview-only; clients must not self-assign referrers or rewards.
+drop policy if exists "referrals insert own referral" on public.referrals;
+revoke insert on public.referrals from public, anon, authenticated;

@@ -116,15 +116,16 @@ drop policy if exists "referrals read participant or staff" on public.referrals;
 create policy "referrals read participant or staff" on public.referrals for select to authenticated
 using (referrer_id = auth.uid() or referred_user_id = auth.uid() or public.is_staff(auth.uid()));
 drop policy if exists "referrals insert own referral" on public.referrals;
-create policy "referrals insert own referral" on public.referrals for insert to authenticated
-with check (referred_user_id = auth.uid() and referrer_id <> auth.uid());
+-- Referral attribution is preview-only and must be created by a trusted server workflow.
+drop policy if exists "referrals insert own referral" on public.referrals;
+revoke insert on public.referrals from public, anon, authenticated;
 
 drop policy if exists "tickets read owner or staff" on public.support_tickets;
 create policy "tickets read owner or staff" on public.support_tickets for select to authenticated
 using (user_id = auth.uid() or public.is_staff(auth.uid()));
+-- Ticket creation is allowed only through create_support_ticket() RPC.
 drop policy if exists "tickets create own" on public.support_tickets;
-create policy "tickets create own" on public.support_tickets for insert to authenticated
-with check (user_id = auth.uid());
+revoke insert on public.support_tickets from public, anon, authenticated;
 drop policy if exists "tickets update staff only" on public.support_tickets;
 create policy "tickets update staff only" on public.support_tickets for update to authenticated
 using (public.is_staff(auth.uid())) with check (public.is_staff(auth.uid()));
@@ -132,9 +133,9 @@ using (public.is_staff(auth.uid())) with check (public.is_staff(auth.uid()));
 drop policy if exists "messages read ticket participant or staff" on public.support_messages;
 create policy "messages read ticket participant or staff" on public.support_messages for select to authenticated
 using (exists (select 1 from public.support_tickets t where t.id = ticket_id and (t.user_id = auth.uid() or public.is_staff(auth.uid()))));
+-- Messages can be inserted only through send_support_message() RPC.
 drop policy if exists "messages send as self on own ticket" on public.support_messages;
-create policy "messages send as self on own ticket" on public.support_messages for insert to authenticated
-with check (sender_id = auth.uid() and exists (select 1 from public.support_tickets t where t.id = ticket_id and (t.user_id = auth.uid() or public.is_staff(auth.uid()))));
+revoke insert on public.support_messages from public, anon, authenticated;
 
 -- Bootstrap the sole owner manually after creating/logging into the first account:
 -- select id, email from auth.users where email = 'YOUR_OWNER_EMAIL';
@@ -146,9 +147,9 @@ alter table public.profiles add column if not exists telegram text not null defa
 
 
 -- Support access grants: RLS policies above remain the row-level security boundary.
-grant select, insert on public.support_tickets to authenticated;
+grant select on public.support_tickets to authenticated;
 grant update on public.support_tickets to authenticated;
-grant select, insert on public.support_messages to authenticated;
+grant select on public.support_messages to authenticated;
 
 -- Versioned legal-consent records. No client-side update/delete is permitted.
 create table if not exists public.legal_consents (

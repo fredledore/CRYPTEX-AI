@@ -1,6 +1,6 @@
 # CRYPTEX AI V9 — RuStore release gate
 
-**Branch audited:** `v9/minimal-luxury-global`  
+**Branch audited:** `v9/release-audit-fixes`  
 **Scope:** source-level review of `mobile/www/index.html`, Capacitor configuration, Android build workflow and Supabase schema.  
 **Audit status:** NOT READY FOR PUBLIC RELEASE. This is not a device QA run, penetration test, legal opinion, or RuStore approval.
 
@@ -18,22 +18,37 @@
 ### P0 — must be resolved before submitting to RuStore
 
 1. **Legal documents are drafts.** The app sets terms/privacy/personal-data versions to `0.1-preview`. The in-app legal page explicitly says operator details and legal review are missing. Do not collect production consent or publish until the final Russian-language documents, operator details, purposes, legal bases, retention, processors, cross-border transfers (if any), contact and rights procedures are completed and reviewed.
-2. **Account deletion is not implemented.** A server-side Supabase Edge Function and client flow have now been added. The function is not proven operational until it is deployed to the production Supabase project, its server-side secrets are configured, and end-to-end deletion/cascade/retention tests pass. Never place the Supabase service-role key in the app.
+2. **Account deletion exists in source but is not production-verified.** The client flow and server-side Supabase Edge Function have been added. The function is not operational for users until it is deployed to the production Supabase project, its server-side secrets are configured, and end-to-end deletion/cascade/retention tests pass. Never place the Supabase service-role key in the app.
 3. **No production signing pipeline.** Current workflow runs `assembleDebug` and uploads a debug APK. There is no protected release signing configuration or verified AAB artifact. Create a protected upload key, store it in GitHub Actions secrets, and build/sign a release artifact. Do not commit keystore files or passwords.
 4. **No proof of end-to-end device QA.** Registration, Google OAuth callback, password recovery, account/session lifecycle, Android back/keyboard/safe-area behavior and network-loss cases need testing on physical devices.
 5. **Supabase production configuration is unverified.** Apply the intended schema/migrations to the actual project and test RLS with separate normal-user, support, admin and owner accounts. The client must never assign roles or perform privileged actions based only on UI visibility.
 
 ### P1 — hide or finish before public launch
 
-- **AI Analyst:** source explicitly labels the AI core as not connected; current analysis is simplified technical metrics, not an AI model.
+- **AI Analyst:** an authenticated server-side model proxy and UI are now in source. It is not production-ready until the Edge Function is deployed, `OPENAI_API_KEY` is configured as a Supabase secret, rate limiting/cost controls are added, and response quality is tested.
 - **Crypto News:** no production news provider/aggregator is connected.
 - **Futures Analytics:** funding/open-interest/long-short data are not loaded.
 - **Backtesting:** strategy engine and results are not implemented.
 - **Referral:** current code/counts are local preview values; no server attribution or anti-abuse/reward ledger.
 - **Support:** user ticket creation and messaging exist, but staff reply/status authorization, notifications, rate limits and end-to-end workflow need verification.
-- **Signals:** verify background delivery; local/in-app state is not proof of Android push notifications.
+- **Notifications:** in-app inbox, local Academy reminders and foreground Bybit-list announcements are in source. Remote push while the app is closed is not configured; Firebase Cloud Messaging, Android Firebase config, device-token registration and a trusted sender are still required.
 - **Portfolio:** current holdings are local tracker entries, not a synced brokerage account or wallet. Label clearly and do not imply custody or trading.
 - **Chart indicators:** verify that every visible indicator control actually calculates and renders the selected indicator.
+
+## New AI, Academy and notification work in `v9/release-audit-fixes`
+
+- AI Analyst UI calls an authenticated Supabase Edge Function; provider keys stay server-side. Deploy the function and set secrets before use.
+- Academy is organized into three tracks using the existing ten lessons; resume position and completion sync to a per-user Supabase table with local offline fallback.
+- Notification center stores per-user inbox items locally, reads published announcements, detects newly appearing Bybit symbols after the first baseline scan, and schedules local Android learning reminders.
+- Local notifications are not remote push. Firebase Cloud Messaging remains a release dependency if closed-app push is required.
+
+## Source audit changes in `v9/release-audit-fixes`
+
+- Supabase initialization now fails visibly instead of aborting the rest of the app script; auth buttons show a useful error if the local SDK is missing.
+- The Android workflow bundles the Supabase browser SDK and runs `node --check` against the inline app script before building.
+- Google OAuth now checks both warm deep-link callbacks and cold-start launch URLs. Physical-device OAuth still requires verification.
+- Initial market assets no longer contain sample prices; the UI waits for real Bybit data.
+- Support ticket/message writes are restricted to transactional RPC functions; direct table inserts are revoked. Direct referral inserts are disabled until server-side attribution exists.
 
 ## Security and privacy checks
 

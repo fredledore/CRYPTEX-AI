@@ -45,7 +45,7 @@ The support UI now uses transactional RPC functions for ticket creation and repl
 - `create_support_ticket`: creates the ticket and its first message atomically, preventing empty tickets if message insertion fails;
 - `send_support_message`: verifies the authenticated user is the ticket owner or staff, rejects closed tickets, inserts the reply and updates status to `answered` for staff or `open` for the customer.
 
-The existing RLS policies remain the database access boundary. Test with separate ordinary-user and staff accounts. Do not assign staff roles to users for testing in production without explicit authorization.
+The RPC functions are now the only supported write path for ticket creation and replies. The hardening migration drops direct-insert policies and revokes direct INSERT privileges on `support_tickets` and `support_messages`, so clients cannot bypass the atomic-create and closed-ticket checks. It also disables direct referral inserts until a trusted server-side attribution workflow exists. Test with separate ordinary-user and staff accounts. Do not assign staff roles to users for testing in production without explicit authorization.
 
 ## 6. Security and remaining work
 - RLS is enabled on profiles, roles, referrals, support tickets and support messages.
