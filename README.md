@@ -1,37 +1,42 @@
-# CRYPTEX AI V8 GLOBAL
+# CRYPTEX AI
 
-CRYPTEX AI is currently a browser-based preview of the V8 interface. The repository does **not** yet contain a native Android/Capacitor project and does **not** produce an APK or AAB. Do not upload the HTML preview to RuStore as an Android release.
+CRYPTEX AI is a mobile-first cryptocurrency market and analytics application. The active development branch is `v9/release-audit-fixes`.
 
-## Current source
+## Main application
 
-- Main preview: `CRYPTEX_AI_V8_GLOBAL_PREVIEW.html`
-- Entry page: `index.html`
-- Supabase schema: `supabase/schema.sql`
-- Supabase setup: `docs/SUPABASE_SETUP.md`
-- Release status and blockers: `docs/RELEASE_READINESS.md`
-- Manual test plan: `docs/TEST_PLAN.md`
+- Web application and mobile interface: `mobile/www/index.html`
+- Android wrapper: Capacitor 7 in `mobile/`
+- Application ID: `com.cryptexai.app`
+- Supabase schema and migrations: `supabase/`
+- Android test build: `.github/workflows/android-test-apk.yml`
 
-The active development branch is `v8/supabase-auth-foundation`. The `main` branch is not the target of this V8 work.
+## Current product scope
 
-## Run the preview
+- Market overview and cryptocurrency lists powered by public Bybit Spot data.
+- Trading charts and market details.
+- AI Analyst with market scenarios and coin analysis through a server-side Supabase Edge Function.
+- Profile, settings, notification center, Academy, support and referral interface.
+- Android app shell with five main navigation destinations.
 
-Serve the repository over HTTPS or from a local static web server. Open the preview HTML or the configured Pages URL. OAuth redirect URLs must match the exact deployed origin in Supabase.
+Existing working integrations and user data must be preserved during further changes. The client may contain only a Supabase publishable/anon key. Never embed service-role keys, OAuth client secrets, private exchange keys or bot tokens.
 
-The page loads Supabase JS and Lightweight Charts from public CDNs and calls the public Bybit market API/WebSocket. Internet access is required for those integrations.
+## Android build
 
-## Current capabilities and limitations
+The GitHub Actions workflow produces a **debug test APK**. It is not a signed production release and is not sufficient for RuStore publication. A protected signing setup and signed release artifact are still required.
 
-Implemented in the preview: email/password and Google authentication through Supabase, profile read/update, Bybit public spot market data and chart stream, local interface modules, academy lesson UI, and initial support ticket flows backed by Supabase tables.
+## Release status
 
-Not production-complete: native Android packaging, verified end-to-end testing, secure admin backend/API, server-backed referral processing, account deletion, finalized legal documents, production news aggregation, and a complete support/admin workflow. Some screens are informational previews and must not be represented as fully operational features.
+The app is not yet verified as production-ready. Review:
+
+- `docs/RELEASE_READINESS.md` for current blockers.
+- `docs/TEST_PLAN.md` for device and integration acceptance checks.
+- `docs/RUSTORE_RELEASE_OWNER_INPUTS.md` for owner-provided legal and release information.
+
+Do not describe unfinished modules as operational. In particular, remote push notifications, server-backed referral rewards, complete futures analytics/backtesting, production news aggregation, and production account deletion require deployment and end-to-end verification.
 
 ## Security
 
-- Only a Supabase publishable/anon key may be embedded in the client.
-- Never commit Supabase service-role keys, Google OAuth client secrets, Bybit private keys, or Telegram bot tokens.
-- Keep Row Level Security enabled and test policies with separate user and staff accounts.
-- Client-side visibility checks are not authorization. Privileged actions must be authorized by a server-side endpoint or database policy.
-
-## Before a RuStore release
-
-Follow `docs/RELEASE_READINESS.md` and complete the manual checks in `docs/TEST_PLAN.md`. A successful static preview is not proof of a release-ready Android app.
+- Keep Supabase Row Level Security enabled and test it using separate user and staff accounts.
+- Privileged role changes and staff operations must be authorized server-side.
+- Never commit secrets, signing keys or keystore passwords.
+- A successful debug build does not prove OAuth, privacy, security or store-release readiness.
