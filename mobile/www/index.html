@@ -474,6 +474,32 @@ button.active{background:linear-gradient(135deg,#174b3b,#17352f)!important;borde
 @media(prefers-reduced-motion:reduce){#auth .auth-shell,#auth .auth-card,#auth .auth-card:before,#auth .auth-kicker,#auth .auth-card h1,#auth .auth-card p,#auth .auth-card .field,#auth .auth-card .primary,#auth .auth-card .google-auth,#auth .auth-card .switch,#auth .auth-card .tiny{animation:none!important}#auth .auth-card .primary:after{display:none}}
 
 </style><style>
+/* Start auth motion only after the launch splash has left the screen. */
+#auth:not(.auth-ready) .auth-shell,
+#auth:not(.auth-ready) .auth-brandline,
+#auth:not(.auth-ready) .auth-card,
+#auth:not(.auth-ready) .auth-card:before,
+#auth:not(.auth-ready) .auth-kicker,
+#auth:not(.auth-ready) .auth-card h1,
+#auth:not(.auth-ready) .auth-card p,
+#auth:not(.auth-ready) .auth-card .field,
+#auth:not(.auth-ready) .auth-card .primary,
+#auth:not(.auth-ready) .auth-card .google-auth,
+#auth:not(.auth-ready) .auth-card .switch,
+#auth:not(.auth-ready) .auth-card .tiny{animation:none!important}
+#auth.auth-ready .auth-shell{animation:authShellEnter .95s cubic-bezier(.16,1,.3,1) both}
+#auth.auth-ready .auth-brandline{animation:brandReveal .9s cubic-bezier(.16,1,.3,1) both}
+#auth.auth-ready .auth-card{animation:authPanelEnter .9s cubic-bezier(.16,1,.3,1) both}
+#auth.auth-ready .auth-card:before{animation:authSheen 1.7s .55s ease-out both}
+#auth.auth-ready .auth-kicker{animation:authItemIn .55s .18s both}
+#auth.auth-ready .auth-card h1{animation:authItemIn .55s .23s both}
+#auth.auth-ready .auth-card p{animation:authItemIn .55s .29s both}
+#auth.auth-ready .auth-card .field{animation:authItemIn .55s .34s both}
+#auth.auth-ready .auth-card .field:nth-of-type(2){animation-delay:.41s}
+#auth.auth-ready .auth-card .primary{animation:authItemIn .55s .48s both}
+#auth.auth-ready .auth-card .google-auth{animation:authItemIn .55s .54s both}
+#auth.auth-ready .auth-card .switch,#auth.auth-ready .auth-card .tiny{animation:authItemIn .55s .6s both}
+</style><style>
 /* CRYPTEX AI — Digital Assemble launch sequence (3 seconds) */
 .launch-splash{background:radial-gradient(ellipse at 50% 48%,#172b4b 0,#0b1222 48%,#060a13 82%);gap:15px}
 .launch-splash:before{width:min(72vw,330px);height:min(72vw,330px);border:1px solid #6c8cff24;box-shadow:0 0 70px #477dff20;animation:splashOrbit 12s linear infinite}
@@ -853,7 +879,7 @@ async function showApp(){
 }
 async function logout(){
  await supabaseClient.auth.signOut();user=null;
- $('#app').classList.add('hidden');$('#auth').classList.remove('hidden');
+ $('#app').classList.add('hidden');$('#auth').classList.remove('hidden');playAuthEntrance();
 }
 $('#logout').onclick=logout;
 (async()=>{
@@ -1288,6 +1314,27 @@ wire = function(){
 };
 
 // Restore an existing session only after every chart/API variable has initialized.
-if(user)showApp();else{let splash=$('#launchSplash');if(splash){splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},2480)}}
+function playAuthEntrance(){
+ const auth=$('#auth');
+ if(!auth)return;
+ auth.classList.remove('auth-ready');
+ void auth.offsetWidth;
+ auth.classList.add('auth-ready');
+}
+if(user)showApp();else{
+ let splash=$('#launchSplash');
+ if(splash){
+  splash.classList.remove('hidden');
+  splash.classList.add('splash-play');
+  setTimeout(()=>{
+   splash.classList.add('splash-out');
+   setTimeout(()=>{
+    splash.classList.add('hidden');
+    splash.classList.remove('splash-play','splash-out');
+    playAuthEntrance();
+   },520);
+  },2480);
+ }else playAuthEntrance();
+}
 
 </script></body></html>
