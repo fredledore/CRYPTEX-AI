@@ -147,9 +147,9 @@ alter table public.profiles add column if not exists telegram text not null defa
 
 
 -- Support access grants: RLS policies above remain the row-level security boundary.
-grant select, insert on public.support_tickets to authenticated;
+grant select on public.support_tickets to authenticated;
 grant update on public.support_tickets to authenticated;
-grant select, insert on public.support_messages to authenticated;
+grant select on public.support_messages to authenticated;
 
 -- Versioned legal-consent records. No client-side update/delete is permitted.
 create table if not exists public.legal_consents (
