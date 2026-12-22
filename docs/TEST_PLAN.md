@@ -56,3 +56,17 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 - [ ] Build and verify signed release artifact.
 - [ ] Install from RuStore test track and verify first install and update.
 - [ ] Verify privacy/data-safety declarations match actual SDKs and data flows.
+
+
+## AI Analyst, Academy and notification acceptance
+
+- [ ] Apply `202612230001_ai_academy_notifications.sql` to the target Supabase project.
+- [ ] Deploy `ai-analyst` and set `OPENAI_API_KEY` / `OPENAI_MODEL` as server-side Supabase secrets.
+- [ ] Verify AI requests require a valid session and stop at 20 requests per UTC day per account.
+- [ ] Verify AI provider timeout, unavailable key, quota exhaustion and malformed input are handled without exposing secrets.
+- [ ] Verify all three Academy tracks, lesson quiz completion, resume state and cloud sync across two devices.
+- [ ] Verify the new-user course welcome notification and the delayed course reminder on Android after permission is granted.
+- [ ] Verify published announcements appear once in the notification inbox.
+- [ ] Verify new symbols detected after the first Bybit market baseline create a notification; confirm this is a newly detected tracked symbol, not proof of a just-listed token.
+- [ ] Verify notification preferences, read state and per-user isolation.
+- [ ] Do not claim closed-app remote push until Firebase Cloud Messaging, device-token registration and a trusted server sender are configured and tested.
