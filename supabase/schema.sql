@@ -5,6 +5,8 @@ create extension if not exists pgcrypto;
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default '',
+  bio text not null default '',
+  telegram text not null default '',
   referral_code text not null unique default upper(substr(encode(gen_random_bytes(8),'hex'),1,10)),
   referred_by uuid references public.profiles(id) on delete set null,
   created_at timestamptz not null default now(),
@@ -137,3 +139,7 @@ with check (sender_id = auth.uid() and exists (select 1 from public.support_tick
 -- Bootstrap the sole owner manually after creating/logging into the first account:
 -- select id, email from auth.users where email = 'YOUR_OWNER_EMAIL';
 -- insert into public.user_roles (user_id, role) values ('REPLACE_WITH_AUTH_USER_UUID', 'owner');
+
+-- Safe migration for projects where profiles was created before cloud profile fields.
+alter table public.profiles add column if not exists bio text not null default '';
+alter table public.profiles add column if not exists telegram text not null default '';
