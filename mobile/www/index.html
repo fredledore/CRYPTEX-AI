@@ -921,6 +921,8 @@ async function askAiAnalyst(){
  if(!supabaseClient)return toast('Сервис авторизации недоступен');
  const history=v8Get('aiHistory',[]);history.push({role:'user',content:question});v8Set('aiHistory',history);
  input.value='';button.disabled=true;status.textContent='AI Analyst анализирует вопрос и доступные рыночные данные…';render();
+ const activeButton=$('#aiAskButton');if(activeButton)activeButton.disabled=true;
+ const activeStatus=$('#aiStatus');if(activeStatus)activeStatus.textContent='AI Analyst анализирует вопрос и доступные рыночные данные…';
  try{
   const snapshot={exchange:'Bybit Spot',capturedAt:new Date().toISOString(),assets:assets.slice(0,80).map(a=>({symbol:a[0],name:a[1],lastPrice:a[2],change24hPercent:a[3],turnover24h:a[4]}))};
   const {data,error}=await supabaseClient.functions.invoke('ai-analyst',{body:{question,market:snapshot}});
@@ -930,8 +932,9 @@ async function askAiAnalyst(){
   render();
  }catch(err){
   console.error('AI Analyst:',err);
-  const next=v8Get('aiHistory',[]);if(next.at(-1)?.role==='user')next.pop();v8Set('aiHistory',next);
-  if(status)status.textContent='AI-сервис пока недоступен. Проверь развёртывание Edge Function и секрет OPENAI_API_KEY.';
+  const next=v8Get('aiHistory',[]);next.push({role:'assistant',content:'Не удалось получить ответ. Проверь подключение к AI-сервису или попробуй позже.'});v8Set('aiHistory',next);
+  render();
+  const currentStatus=$('#aiStatus');if(currentStatus)currentStatus.textContent='Проверь развёртывание Edge Function и секрет OPENAI_API_KEY.';
   toast('Не удалось получить ответ AI. Проверь настройки сервера.');
  }finally{const b=$('#aiAskButton');if(b)b.disabled=false}
 }
