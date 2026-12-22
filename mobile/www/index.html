@@ -720,7 +720,7 @@ button{color:inherit}
 <nav class="v8-bottom" id="v8Bottom"><button data-v8page="home"><span>⌂</span>Главная</button><button data-v8page="markets"><span>▤</span>Рынки</button><button data-v8page="terminal"><span>⌁</span>График</button><button data-v8page="portfolio"><span>◉</span>Активы</button><button data-v8page="more"><span>☷</span>Ещё</button></nav>
 <div id="launchSplash" class="launch-splash hidden"><div class="assemble-stage" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="launch-mark">C</div></div><div class="launch-word">CRYPTEX <b>AI</b></div><div class="launch-line"><i></i></div><div class="launch-caption">DIGITAL INTELLIGENCE INITIALIZED</div></div>
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalContent"></div></div><div id="toast" class="toast hidden"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./vendor/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s);let register=false,user=null,page='home',range='1H',tool='cursor',drawing=false,points=[],candles=[],chart=null,settingsTab='general',watch=['BTC','ETH','SOL'];
 const assets=[['BTC','Bitcoin',67250.4,1.82],['ETH','Ethereum',3521.8,2.41],['SOL','Solana',182.45,-0.73],['XRP','XRP',0.624,0.44],['DOGE','Dogecoin',0.164,-1.12],['BNB','BNB',592.3,0.88],['ADA','Cardano',0.481,-0.35],['TON','Toncoin',6.82,1.14]];
