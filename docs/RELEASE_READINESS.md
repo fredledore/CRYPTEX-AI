@@ -42,6 +42,8 @@ The V10 branch introduces a restrained emerald-glass visual layer, a compact mar
 
 A new migration, `202612230002_v10_support_read_access.sql`, grants SELECT on support tickets/messages to authenticated users and adds participant/staff RLS read policies. Apply it after `202612220001_support_hardening.sql` in the target Supabase project. The migration does not grant direct writes; ticket creation and replies remain on the existing RPC path.
 
+A second migration, `202612230003_v10_watchlist_sync.sql`, adds a per-user Watchlist table with RLS and a validated transactional RPC. Apply it to enable cross-session/device Watchlist sync. Until it is applied, the client retains its existing local Watchlist fallback.
+
 V10 price alerts are currently stored on-device and checked after a Bybit market refresh. Android local notifications are attempted when permission is granted. They are not server-synced alerts or remote push notifications.
 
 ## New AI, Academy and notification work in `v9/release-audit-fixes`
