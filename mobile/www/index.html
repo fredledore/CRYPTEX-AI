@@ -822,8 +822,9 @@ function getCryptexNativePlugins(){
  if(!cryptexNativePluginsPromise){
   cryptexNativePluginsPromise=Promise.all([
    import('https://esm.sh/@capacitor/app@7.1.0'),
-   import('https://esm.sh/@capacitor/browser@7.0.2')
-  ]).then(([app,browser])=>({App:app.App,Browser:browser.Browser}));
+   import('https://esm.sh/@capacitor/browser@7.0.2'),
+   import('https://esm.sh/@capacitor/local-notifications@7.0.2')
+  ]).then(([app,browser,local])=>({App:app.App,Browser:browser.Browser,LocalNotifications:local.LocalNotifications}));
  }
  return cryptexNativePluginsPromise;
 }
@@ -933,7 +934,7 @@ async function askAiAnalyst(){
 function clearAiHistory(){v8Set('aiHistory',[]);render()}
 function portfolioPage(){return `<div class="page-title"><div><h1>Портфель</h1><div class="muted">Твой список активов</div></div><button onclick="openAdd()">＋ Добавить актив</button></div><div class="box"><h2 id="portfolioTotal">$0.00</h2><p class="muted">Список наблюдения · публичные котировки</p><div id="holdings"></div></div>`}
 function settingsPage(){return `<div class="page-title"><div><h1>Настройки</h1><div class="muted">Персонализация терминала</div></div></div><div class="settings-grid"><div class="settings-menu">${[['general','Общие'],['appearance','Внешний вид'],['security','Безопасность'],['notifications','Уведомления']].map(x=>`<button class="${settingsTab===x[0]?'active':''}" data-stab="${x[0]}">${x[1]}</button>`).join('')}</div><div class="box">${settingsTab==='general'?`<div class="section-title">Общие настройки</div><div class="setting-line"><div><b>Валюта отображения</b><div class="muted">Основная валюта цен</div></div><select><option>USD ($)</option><option>EUR (€)</option><option>RUB (₽)</option></select></div><div class="setting-line"><div><b>Часовой пояс</b><div class="muted">Для времени графиков</div></div><select><option>Автоматически</option><option>UTC</option></select></div>`:settingsTab==='appearance'?`<div class="section-title">Внешний вид</div><div class="setting-line"><div><b>Тёмная тема</b><div class="muted">Графитовый интерфейс терминала</div></div><input type="checkbox" checked></div><div class="setting-line"><div><b>Анимации интерфейса</b><div class="muted">Плавные переходы и эффекты</div></div><input type="checkbox" checked></div>`:settingsTab==='security'?`<div class="section-title">Безопасность</div><div class="setting-line"><div><b>Аккаунт</b><div class="muted">${user.email}</div></div><span class="green">Аккаунт активен</span></div><p class="muted">Вход и профиль работают через подключённый сервис авторизации. Не передавай пароль и коды подтверждения другим людям.</p><div class="action-row"><button onclick="logout()">Выйти из аккаунта</button><button data-delete-account onclick="requestAccountDeletion()" style="border-color:#713b4a;color:#ff8297">Удалить аккаунт</button></div><p class="muted" style="font-size:11px">Удаление необратимо и удаляет облачный аккаунт и связанные данные. Для работы требуется опубликованная серверная функция удаления.</p>`:`<div class="section-title">Уведомления</div><div class="setting-line"><b>Изменение цены</b><input type="checkbox" checked></div><div class="setting-line"><b>AI-сигналы</b><input type="checkbox"></div><div class="setting-line"><b>Новости рынка</b><input type="checkbox"></div>`}</div></div>`}
-function wire(){document.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{range=b.dataset.range;render()});let cs=$('#chartSymbol');if(cs)cs.onchange=()=>{chartSymbol=cs.value;lastTradePrice=null;lastTradeAt=0;lastTradeExchangeAt=0;lastTradeReceivedAt=0;chartData=[];liveTrades=[];bookBids.clear();bookAsks.clear();pendingLiveKlines=[];closeChartSocket();chartLoadToken++;if(candleSeries)candleSeries.setData([]);if(volumeSeries)volumeSeries.setData([]);const mark=document.querySelector('.v9-chart-coin .v9-coin-mark');if(mark)mark.textContent=chartSymbol.replace(/USDT$/,'').slice(0,4);const asset=v9BySymbol(chartSymbol.replace(/USDT$/,''));const sub=document.querySelector('.v9-chart-coin small');if(sub)sub.textContent=(asset&&asset[1]&&asset[1].toLowerCase()!==asset[0].toLowerCase()?asset[1]:'')+' · Spot';const price=$('#btcPrice');if(price)price.textContent='Загрузка котировки…';const ch=$('#quoteChange');if(ch){ch.textContent='24ч: —';ch.className='muted'}renderOrderBook();renderRecentTrades();loadCandles()};document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));if(tool==='erase'){localStorage.removeItem('cryptex_draw_'+chartSymbol+'_'+range);drawDrawings()}else resizeDrawLayer()});document.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{settingsTab=b.dataset.stab;render()});let s=$('#search');if(s)s.oninput=()=>{let q=s.value.toLowerCase();$('#coinList').innerHTML=assets.filter(a=>(a[0]+a[1]).toLowerCase().includes(q)).map(a=>`<div class="coin-row"><div><b>${a[0]}</b> <span class="muted">${a[1]}</span></div><b>${money(a[2])}</b><span class="${a[3]>=0?'green':'red'}">${a[3]}%</span></div>`).join('')};let ss=$('#screenerSearch'),sd=$('#screenerDirection'),so=$('#screenerSort');if(ss||sd||so){let update=()=>{let q=(ss?.value||'').toLowerCase(),dir=sd?.value||'all',sort=so?.value||'turnover';let rows=assets.filter(a=>(a[0]+a[1]).toLowerCase().includes(q)&&(dir==='all'||(dir==='up'?a[3]>=0:a[3]<0)));if(sort==='change')rows.sort((a,b)=>b[3]-a[3]);if(sort==='price')rows.sort((a,b)=>b[2]-a[2]);$('#screenerRows').innerHTML=rows.map(a=>coinRow(a)).join('')||'<p class="muted">Ничего не найдено</p>'};ss&&(ss.oninput=update);sd&&(sd.onchange=update);so&&(so.onchange=update)}}
+function wire(){document.querySelectorAll('[data-notify-pref]').forEach(el=>el.onchange=()=>{const p=notificationPrefs();p[el.dataset.notifyPref]=el.checked;v8Set('notificationPrefs',p);if(el.dataset.notifyPref==='academy'&&el.checked)scheduleAcademyReminder()});document.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{range=b.dataset.range;render()});let cs=$('#chartSymbol');if(cs)cs.onchange=()=>{chartSymbol=cs.value;lastTradePrice=null;lastTradeAt=0;lastTradeExchangeAt=0;lastTradeReceivedAt=0;chartData=[];liveTrades=[];bookBids.clear();bookAsks.clear();pendingLiveKlines=[];closeChartSocket();chartLoadToken++;if(candleSeries)candleSeries.setData([]);if(volumeSeries)volumeSeries.setData([]);const mark=document.querySelector('.v9-chart-coin .v9-coin-mark');if(mark)mark.textContent=chartSymbol.replace(/USDT$/,'').slice(0,4);const asset=v9BySymbol(chartSymbol.replace(/USDT$/,''));const sub=document.querySelector('.v9-chart-coin small');if(sub)sub.textContent=(asset&&asset[1]&&asset[1].toLowerCase()!==asset[0].toLowerCase()?asset[1]:'')+' · Spot';const price=$('#btcPrice');if(price)price.textContent='Загрузка котировки…';const ch=$('#quoteChange');if(ch){ch.textContent='24ч: —';ch.className='muted'}renderOrderBook();renderRecentTrades();loadCandles()};document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));if(tool==='erase'){localStorage.removeItem('cryptex_draw_'+chartSymbol+'_'+range);drawDrawings()}else resizeDrawLayer()});document.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{settingsTab=b.dataset.stab;render()});let s=$('#search');if(s)s.oninput=()=>{let q=s.value.toLowerCase();$('#coinList').innerHTML=assets.filter(a=>(a[0]+a[1]).toLowerCase().includes(q)).map(a=>`<div class="coin-row"><div><b>${a[0]}</b> <span class="muted">${a[1]}</span></div><b>${money(a[2])}</b><span class="${a[3]>=0?'green':'red'}">${a[3]}%</span></div>`).join('')};let ss=$('#screenerSearch'),sd=$('#screenerDirection'),so=$('#screenerSort');if(ss||sd||so){let update=()=>{let q=(ss?.value||'').toLowerCase(),dir=sd?.value||'all',sort=so?.value||'turnover';let rows=assets.filter(a=>(a[0]+a[1]).toLowerCase().includes(q)&&(dir==='all'||(dir==='up'?a[3]>=0:a[3]<0)));if(sort==='change')rows.sort((a,b)=>b[3]-a[3]);if(sort==='price')rows.sort((a,b)=>b[2]-a[2]);$('#screenerRows').innerHTML=rows.map(a=>coinRow(a)).join('')||'<p class="muted">Ничего не найдено</p>'};ss&&(ss.oninput=update);sd&&(sd.onchange=update);so&&(so.onchange=update)}}
 
 let chartInstance=null,candleSeries=null,volumeSeries=null,chartSocket=null,chartLoadToken=0;
 let liveTrades=[],bookBids=new Map(),bookAsks=new Map(),bookUpdateAt=0;
@@ -1072,11 +1073,11 @@ function signalsPage(){return `<div class="page-title"><div><h1>Сигналы �
 function addAlert(){let coin=$('#alertCoin').value,op=$('#alertOp').value,price=Number($('#alertPrice').value);if(!price||price<=0)return toast('Введи корректную цену');alerts.push({coin,op,price});render();toast('Уведомление добавлено')}
 function removeAlert(i){alerts.splice(i,1);render()}
 function technicalSummary(){let a=assets[0],change=a?.[3]||0,bias=change>1?'Положительный импульс':change< -1?'Отрицательный импульс':'Нейтральный';return `<div class="extra-grid"><div class="stat"><small>Импульс</small><strong>${bias}</strong></div><div class="stat"><small>Условный RSI</small><strong>${Math.max(15,Math.min(85,50+change*7)).toFixed(1)}</strong></div><div class="stat"><small>Тренд по 24ч</small><strong>${change>=0?'Положительный':'Отрицательный'}</strong></div><div class="stat"><small>Сценарий</small><strong>${change>0?'Осторожно бычий':'Осторожно медвежий'}</strong></div></div><p class="chart-note">Упрощённая оценка по изменению за сутки, не настоящий расчёт RSI/EMA и не прогноз.</p>`}
-async function loadRealMarkets(){try{let r=await fetch('https://api.bybit.com/v5/market/tickers?category=spot');if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(j.retCode!==0)throw Error(j.retMsg);marketCache=j.result.list||[];let top=marketCache.filter(x=>x.symbol.endsWith('USDT')).sort((a,b)=>Number(b.turnover24h)-Number(a.turnover24h));if(top.length){let names={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',DOGE:'Dogecoin',BNB:'BNB',ADA:'Cardano',TON:'Toncoin',USDC:'USD Coin',HYPE:'Hyperliquid',AAVE:'Aave',BONK:'Bonk',DOOD:'Doodles',LINK:'Chainlink',TRX:'TRON',SUI:'Sui',AVAX:'Avalanche',DOT:'Polkadot',LTC:'Litecoin',BCH:'Bitcoin Cash',NEAR:'NEAR Protocol',UNI:'Uniswap',PEPE:'Pepe',WIF:'dogwifhat',SHIB:'Shiba Inu',ARB:'Arbitrum',OP:'Optimism',ETC:'Ethereum Classic',APT:'Aptos',FIL:'Filecoin',ICP:'Internet Computer',ATOM:'Cosmos',XLM:'Stellar',XMR:'Monero',HBAR:'Hedera',MNT:'Mantle',INJ:'Injective',SEI:'Sei',RENDER:'Render',FET:'Artificial Superintelligence Alliance',TAO:'Bittensor',PAXG:'PAX Gold',DAI:'Dai'};assets.splice(0,assets.length,...top.slice(0,120).map(x=>{let base=x.symbol.slice(0,-4);return [base,names[base]||base,Number(x.lastPrice),Number(x.price24hPcnt)*100,Number(x.turnover24h)]}));if(page==='markets'||page==='watchlist')render()}toast('Котировки Bybit обновлены')}catch(e){toast('Bybit API недоступен: проверь интернет')}}
+async function loadRealMarkets(){try{let r=await fetch('https://api.bybit.com/v5/market/tickers?category=spot');if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(j.retCode!==0)throw Error(j.retMsg);marketCache=j.result.list||[];let top=marketCache.filter(x=>x.symbol.endsWith('USDT')).sort((a,b)=>Number(b.turnover24h)-Number(a.turnover24h));const currentSymbols=top.slice(0,120).map(x=>x.symbol);const previousSymbols=v8Get('marketSymbolsSeen',[]);if(previousSymbols.length){const fresh=currentSymbols.filter(x=>!previousSymbols.includes(x));if(fresh.length){addAppNotification('new_coin','Новые монеты в списке Bybit',fresh.slice(0,5).map(x=>x.replace('USDT','')).join(', ')+(fresh.length>5?' и другие':'')+' появились среди отслеживаемых рынков.','markets','market-symbols-'+currentSymbols.join('|').slice(0,120));}}v8Set('marketSymbolsSeen',currentSymbols);if(top.length){let names={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',DOGE:'Dogecoin',BNB:'BNB',ADA:'Cardano',TON:'Toncoin',USDC:'USD Coin',HYPE:'Hyperliquid',AAVE:'Aave',BONK:'Bonk',DOOD:'Doodles',LINK:'Chainlink',TRX:'TRON',SUI:'Sui',AVAX:'Avalanche',DOT:'Polkadot',LTC:'Litecoin',BCH:'Bitcoin Cash',NEAR:'NEAR Protocol',UNI:'Uniswap',PEPE:'Pepe',WIF:'dogwifhat',SHIB:'Shiba Inu',ARB:'Arbitrum',OP:'Optimism',ETC:'Ethereum Classic',APT:'Aptos',FIL:'Filecoin',ICP:'Internet Computer',ATOM:'Cosmos',XLM:'Stellar',XMR:'Monero',HBAR:'Hedera',MNT:'Mantle',INJ:'Injective',SEI:'Sei',RENDER:'Render',FET:'Artificial Superintelligence Alliance',TAO:'Bittensor',PAXG:'PAX Gold',DAI:'Dai'};assets.splice(0,assets.length,...top.slice(0,120).map(x=>{let base=x.symbol.slice(0,-4);return [base,names[base]||base,Number(x.lastPrice),Number(x.price24hPcnt)*100,Number(x.turnover24h)]}));if(page==='markets'||page==='watchlist')render()}toast('Котировки Bybit обновлены')}catch(e){toast('Bybit API недоступен: проверь интернет')}}
 function showIndicators(){let el=$('#modalContent');el.innerHTML=`<h3>Технические индикаторы</h3><p class="muted">Выбери инструменты анализа графика.</p>${['RSI (14)','MACD (12,26,9)','EMA 20','EMA 50','Bollinger Bands','Объём торгов','VWAP','ATR (14)'].map(x=>`<div class="setting-line"><b>${x}</b><input type="checkbox" checked></div>`).join('')}<button onclick="$('#modal').classList.add('hidden')">Готово</button>`;$('#modal').classList.remove('hidden')}
 function toggleChartFullscreen(){let el=$('.chart-box');if(el&&!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()}
 const oldWire=wire;wire=function(){oldWire();document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===b));render()})}
-const oldShowApp=showApp;showApp=function(){oldShowApp();if(!marketTimer){loadRealMarkets();marketTimer=setInterval(()=>{if(!document.hidden)loadRealMarkets()},60000)}}
+const oldShowApp=showApp;showApp=function(){oldShowApp();initNotifications();if(!marketTimer){loadRealMarkets();marketTimer=setInterval(()=>{if(!document.hidden)loadRealMarkets()},60000)}}
 
 // ===== CRYPTEX AI V9 GLOBAL =====
 const V8={version:'9.0.0',academy:[
@@ -1093,6 +1094,70 @@ const V8={version:'9.0.0',academy:[
 ]};
 const v8Get=(k,d)=>{try{return JSON.parse(localStorage.getItem('cx8_'+k)??JSON.stringify(d))}catch{return d}};
 const v8Set=(k,v)=>localStorage.setItem('cx8_'+k,JSON.stringify(v));
+const notificationPrefs=()=>v8Get('notificationPrefs',{academy:true,updates:true,newCoins:true,market:true});
+function notificationList(){return v8Get('appNotifications',[])}
+function addAppNotification(kind,title,body,target='notifications',dedupeKey=''){
+ const prefs=notificationPrefs();
+ if((kind==='academy'&&!prefs.academy)||((kind==='release'||kind==='general')&&!prefs.updates)||(kind==='new_coin'&&!prefs.newCoins)||(kind==='market'&&!prefs.market))return;
+ const list=notificationList();
+ if(dedupeKey&&list.some(x=>x.dedupeKey===dedupeKey))return;
+ const item={id:Date.now()+Math.floor(Math.random()*1000),kind,title,body,target,createdAt:new Date().toISOString(),read:false,dedupeKey};
+ list.unshift(item);v8Set('appNotifications',list.slice(0,100));
+ sendLocalNotification(item);
+}
+async function sendLocalNotification(item){
+ if(!isNativeApp())return;
+ try{
+  const {LocalNotifications}=await getCryptexNativePlugins();
+  let perm=await LocalNotifications.checkPermissions();
+  if(perm.display!=='granted')perm=await LocalNotifications.requestPermissions();
+  if(perm.display!=='granted')return;
+  await LocalNotifications.schedule({notifications:[{id:Number(item.id%2147483000),title:item.title,body:item.body,extra:{target:item.target}}]});
+ }catch(err){console.warn('Local notification unavailable:',err)}
+}
+async function scheduleAcademyReminder(){
+ const done=v8Get('academyDone',[]);
+ if(done.length>=V8.academy.length||!notificationPrefs().academy||!isNativeApp())return;
+ try{
+  const {LocalNotifications}=await getCryptexNativePlugins();
+  let perm=await LocalNotifications.checkPermissions();
+  if(perm.display!=='granted')perm=await LocalNotifications.requestPermissions();
+  if(perm.display!=='granted')return;
+  const id=904221;
+  await LocalNotifications.cancel({notifications:[{id}]});
+  const at=new Date(Date.now()+72*60*60*1000);
+  await LocalNotifications.schedule({notifications:[{id,title:'Продолжи обучение в CRYPTEX Academy',body:'Твой следующий урок уже ждёт. Вернись и продолжи курс с того места, где остановился.',schedule:{at,allowWhileIdle:true},extra:{target:'academy'}}]});
+ }catch(err){console.warn('Academy reminder scheduling:',err)}
+}
+async function syncAnnouncementNotifications(){
+ if(!supabaseClient||!user?.id)return;
+ try{
+  const {data,error}=await supabaseClient.from('app_announcements').select('id,kind,title,body,target_page,created_at').eq('published',true).order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  const seen=v8Get('seenAnnouncements',[]);
+  const fresh=(data||[]).filter(x=>!seen.includes(x.id));
+  fresh.forEach(x=>addAppNotification(x.kind,x.title,x.body,x.target_page,'announcement-'+x.id));
+  if(fresh.length)v8Set('seenAnnouncements',[...seen,...fresh.map(x=>x.id)].slice(-200));
+ }catch(err){console.warn('Announcement sync:',err.message||err)}
+}
+function notificationsPage(){
+ const items=notificationList(),unread=items.filter(x=>!x.read).length;
+ return `${v8Head('Центр уведомлений','Обучение, обновления приложения, новые монеты и события')}
+ <div class="v8-card"><div class="section-title">Уведомления <span class="v8-badge">${unread} новых</span></div><div class="action-row"><button onclick="markAllNotificationsRead()">Отметить все прочитанными</button><button onclick="syncAnnouncementNotifications().then(render)">Проверить обновления</button></div>
+ ${items.length?items.map(x=>`<button class="v8-card" style="width:100%;text-align:left;margin-top:9px;border-color:${x.read?'#293b55':'#5572a0'};background:${x.read?'#111a29':'#172640'}" onclick="openAppNotification(${x.id})"><div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(x.title)}</b><small class="v8-muted">${new Date(x.createdAt).toLocaleString('ru-RU')}</small></div><p class="v8-muted" style="margin:7px 0">${escapeHtml(x.body)}</p><small style="color:#9db6ff">${x.read?'Прочитано':'Новое'} · Открыть →</small></button>`).join(''):'<div class="v8-muted" style="padding:20px 0">Пока уведомлений нет. Здесь появятся напоминания об обучении, обновления и новые монеты.</div>'}</div>
+ <div class="v8-card" style="margin-top:12px"><h3>Какие уведомления получать</h3>${[['academy','Напоминания о курсах и уроках'],['updates','Обновления CRYPTEX AI'],['newCoins','Новые монеты в списке рынка'],['market','Важные рыночные события']].map(([key,label])=>`<div class="setting-line"><b>${label}</b><input type="checkbox" data-notify-pref="${key}" ${notificationPrefs()[key]?'checked':''}></div>`).join('')}<p class="chart-note">Сейчас уведомления доставляются внутри приложения и локально на устройстве. Для удалённых push-уведомлений, когда приложение закрыто, требуется подключить Firebase Cloud Messaging и серверную отправку.</p></div>`;
+}
+function markAllNotificationsRead(){v8Set('appNotifications',notificationList().map(x=>({...x,read:true})));render()}
+function openAppNotification(id){const list=notificationList(),item=list.find(x=>x.id===id);if(!item)return;item.read=true;v8Set('appNotifications',list);page=item.target||'notifications';render()}
+async function initNotifications(){
+ await syncAnnouncementNotifications();
+ const last=v8Get('academyLastActivity',0),done=v8Get('academyDone',[]);
+ if(last&&Date.now()-last>48*60*60*1000&&done.length<V8.academy.length&&notificationPrefs().academy){
+  addAppNotification('academy','Продолжи курс обучения','Ты остановился на уроке «'+(V8.academy[v8Get('academyLastLesson',0)]?.title||'CRYPTEX Academy')+'». Продолжи обучение в удобное время.','academy','academy-reminder-'+Math.floor(last/(3*24*60*60*1000)));
+  scheduleAcademyReminder();
+ }
+}
+
 function v8Go(p){if(p==='simulator'){toast('Этот раздел пока недоступен. Сейчас CRYPTEX AI — трекер рынка.');p='markets';}page=p;render();const grouped=['more','ai','radar','whales','academy','referral','support','profile','legal','admin','news','futures','backtest','screener','heatmap','simulator','signals','settings'];document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===(grouped.includes(p)?'more':p)));}
 function v8Head(title,sub){return `<div class="page-title"><div><h1>${title}</h1><div class="muted">${sub}</div></div><span class="v8-badge">CRYPTEX V9</span></div>`}
 function v9VideoInfo(){toast('Видеотека: подключение проверенных видеоматериалов — следующий этап.')}
