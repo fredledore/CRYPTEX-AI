@@ -495,6 +495,72 @@ body{background:#f4f6f5!important;color:#17212b!important}
 @media(prefers-reduced-motion:reduce){.v9-hero,.v9-asset-card,.v9-live-card{transition:none!important}}
 
 </style>
+
+<style id="cryptex-v9-final-polish">
+/* V9 FINAL VISUAL SYSTEM — mixed luxury */
+:root{--v9-bg:#f3f5f4;--v9-paper:#fff;--v9-ink:#17211e;--v9-muted:#75817c;--v9-line:#e4e9e6;--v9-green:#16866c;--v9-red:#c84e61;--v9-dark:#101b1a;--v9-dark2:#172725}
+html,body{background:var(--v9-bg)!important;color:var(--v9-ink)!important}
+body{background:radial-gradient(ellipse at 82% -15%,#dce9e2 0,transparent 42%),#f3f5f4!important}
+.top{background:#ffffffed!important;border-bottom:1px solid var(--v9-line)!important;box-shadow:0 6px 24px #17211e08!important;color:var(--v9-ink)!important}
+.top .brand{color:#17211e!important}.top .brand b{color:var(--v9-green)!important;text-shadow:none!important}
+.avatar{background:#e7eee9!important;color:#244a3b!important}
+.sidebar{background:#fff!important;border-color:var(--v9-line)!important}
+.nav{color:#66736d!important}.nav.active{background:#edf4ef!important;border-color:#d7e6dc!important;color:#174d3c!important}
+.main{color:var(--v9-ink)!important}.page-title h1,.section-title,.coin-name{color:var(--v9-ink)!important}
+.stat,.box,.v9-live-card,.v9-market-list,.v9-assets-summary,.v9-asset-card{background:#fff!important;color:var(--v9-ink)!important;border:1px solid var(--v9-line)!important;box-shadow:0 10px 28px #17211e08!important}
+.stat small,.muted,.coin-sub{color:var(--v9-muted)!important}
+.stat strong{color:#17211e}
+.green,.v9-price-up{color:var(--v9-green)!important}.red,.v9-price-down{color:var(--v9-red)!important}
+button{color:inherit}
+.v9-home{display:grid;gap:17px}
+.v9-home-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(180px,.7fr);gap:20px;align-items:center;padding:clamp(22px,4vw,36px);border-radius:24px;background:radial-gradient(circle at 82% 35%,#315b4c 0,transparent 30%),linear-gradient(125deg,#101c1a,#172b27 60%,#203b32);color:#f5faf7;box-shadow:0 18px 42px #12251c22}
+.v9-home-hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #d5f3df22;border-radius:50%;right:5%;top:-90px;box-shadow:0 0 0 26px #d5f3df08,0 0 0 52px #d5f3df05;pointer-events:none}
+.v9-home-kicker{font-size:10px;letter-spacing:2px;color:#a8c7b8;font-weight:800}.v9-home-hero h1{font-size:clamp(27px,4vw,42px);line-height:1.08;letter-spacing:-1.5px;margin:12px 0 9px;color:#fff}.v9-home-hero p{max-width:510px;color:#b8c9c1;font-size:13px;line-height:1.65;margin:0}
+.v9-home-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.v9-home-actions button{border:1px solid #ffffff24;background:#ffffff12;color:#fff;padding:11px 15px;border-radius:12px;font-weight:700}.v9-home-actions button:first-child{background:#d9f0e2;color:#163b2d;border-color:#d9f0e2}
+.v9-home-hero-mark{justify-self:center;position:relative;z-index:1;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;border:1px solid #d8f1e32c;background:radial-gradient(circle,#244a3b 0,#162b26 68%);box-shadow:0 0 0 14px #d8f1e30a,0 0 60px #54b58b22}
+.v9-home-hero-mark b{font-size:33px;letter-spacing:3px;color:#fff}.v9-home-hero-mark span{display:block;font-size:9px;letter-spacing:3px;color:#9fc7b2;text-align:center;margin-top:-30px}
+.v9-home-section{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:3px 0 0}.v9-home-section h2{font-size:17px;margin:0;color:#17211e}.v9-home-section p{font-size:11px;color:#7a8780;margin:5px 0 0}
+.v9-home-section button{border:0;background:transparent;color:#32745a;font-size:11px;font-weight:800;padding:7px}
+.v9-home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.v9-home-metric{padding:15px 16px;border:1px solid var(--v9-line);background:#fff;border-radius:16px;min-width:0}
+.v9-home-metric small{display:block;color:#7c8982;font-size:10px}.v9-home-metric strong{display:block;font-size:clamp(16px,2.4vw,22px);margin:7px 0 3px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}.v9-home-metric span{font-size:10px;color:#8a958f}
+.v9-home-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);gap:13px}
+.v9-home-panel{padding:17px;border-radius:18px;border:1px solid var(--v9-line);background:#fff;min-width:0}
+.v9-home-panel h3{margin:0 0 13px;font-size:14px;color:#1b2822}
+.v9-home-coin{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:11px 0;border:0;border-bottom:1px solid #edf0ed;border-radius:0;background:transparent;text-align:left;color:#1a2921}
+.v9-home-coin:last-child{border-bottom:0}.v9-home-coin-main{display:flex;align-items:center;gap:9px;min-width:0}.v9-home-coin-main b{display:block;font-size:12px}.v9-home-coin-main small{display:block;color:#89948e;font-size:10px;margin-top:2px}.v9-home-coin-price{font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}.v9-home-coin-change{font-size:10px;font-weight:800;min-width:56px;text-align:right}
+.v9-home-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v9-home-shortcut{display:flex;align-items:center;gap:9px;text-align:left;padding:12px;border:1px solid #e8ede9;background:#f8faf8;border-radius:12px;color:#203229}
+.v9-home-shortcut i{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#e8f1eb;color:#39775c;font-style:normal;font-size:16px}.v9-home-shortcut b{font-size:11px}.v9-home-shortcut small{display:block;font-size:9px;color:#87928b;margin-top:3px}
+.v9-home-note{padding:13px 15px;border-radius:14px;background:#eaf1ec;color:#4f6257;font-size:11px;line-height:1.5}
+.v9-chart-shell{background:#fff!important;border-color:#e2e8e3!important;color:#17211e!important}
+.v9-chart-quote{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid #edf0ed}
+.v9-chart-price strong{color:#182720!important}.v9-chart-price small{color:#7b8880!important}
+.v9-chart-toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:13px 0 8px}
+.v9-chart-types,.v9-chart-ranges,.v9-chart-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.v9-chart-types button,.v9-chart-ranges button,.v9-chart-tools button{padding:8px 10px;border:1px solid #e4eae5;background:#f7f9f7;color:#58665e;border-radius:9px;font-size:10px;font-weight:700}
+.v9-chart-types button.active,.v9-chart-ranges button.active,.v9-chart-tools button.active{background:#e7f1e9;border-color:#c8dfcf;color:#216143}
+.v9-chart-tools{margin:8px 0 12px;padding:8px;border-radius:12px;background:#f7f9f7;border:1px solid #edf0ed}
+.v9-chart-wrap{height:clamp(390px,58vh,650px)!important;min-height:360px;background:#fbfcfb!important;border:1px solid #e5eae6!important;border-radius:13px!important}
+.v9-chart-status{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:#839087;font-size:10px}
+.v9-live-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px}
+.v9-live-card{padding:15px;border-radius:16px;min-width:0}
+.v9-live-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.v9-live-head b{font-size:13px}.v9-live-head small{font-size:10px;color:#849087}
+.v9-trades-list{display:grid}.v9-trade-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf0ed;animation:v9TradeIn .22s ease both}.v9-trade-row:last-child{border-bottom:0}
+.v9-trade-side.buy{color:#167c60;background:#e9f4ed}.v9-trade-side.sell{color:#bd4d60;background:#faedef}
+.v9-trade-meta b,.v9-trade-right b{font-size:11px;color:#1d2b24}.v9-trade-meta small,.v9-trade-right small{color:#849087}
+@keyframes v9TradeIn{from{opacity:.55;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.v9-book-row{border-radius:8px}.v9-market-empty,.v9-data-empty{color:#78867e!important}
+.v9-assets-summary{background:linear-gradient(120deg,#13231e,#1b342a)!important;color:#f4faf6!important;border:0!important}
+.v9-assets-summary p,.v9-assets-summary small,.v9-assets-summary span{color:#b4c9bd!important}.v9-assets-summary strong,.v9-assets-count b{color:#fff!important}
+.v9-asset-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;border-radius:15px}
+.v9-asset-info b,.v9-asset-values strong{color:#1b2922!important}
+.v9-assets-toolbar input,.v9-assets-toolbar select,.v9-market-search,.v9-market-sort{background:#fff!important;color:#24342b!important;border:1px solid #dfe7e1!important}
+.v9-global-footer{background:#fff!important;color:#1c2922!important;border-color:#e3e9e4!important}
+.v9-modal-coin{background:#fff!important;color:#26352d!important}
+@media(max-width:760px){.v9-home-hero{grid-template-columns:1fr;padding:23px}.v9-home-hero-mark{display:none}.v9-home-columns{grid-template-columns:1fr}.v9-live-grid{grid-template-columns:1fr}.v9-home-metrics{gap:7px}.v9-home-metric{padding:12px 10px}.v9-home-metric small{font-size:9px}.v9-home-coin{grid-template-columns:minmax(0,1fr) auto;gap:7px}.v9-home-coin-price{display:none}.v9-chart-toolbar{align-items:flex-start}.v9-chart-ranges{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:4px}.v9-chart-ranges button{flex:0 0 auto}.v9-chart-tools{flex-wrap:nowrap;overflow-x:auto}.v9-chart-tools button{flex:0 0 auto;white-space:nowrap}.v9-asset-card{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:420px){.v9-home-metric strong{font-size:15px}.v9-home-section h2{font-size:15px}.v9-trade-side{width:52px;flex-basis:52px;font-size:8px}.v9-chart-wrap{min-height:350px!important;height:52vh!important}}
+</style>
 </head>
 <body>
 <section id="auth">
@@ -522,7 +588,7 @@ body{background:#f4f6f5!important;color:#17212b!important}
  <div class="layout"><aside class="sidebar" aria-label="Основная навигация">
   <button class="nav active" data-page="home"><span>⌂</span><em>Главная</em></button>
   <button class="nav" data-page="markets"><span>▤</span><em>Рынки</em></button>
-  <button class="nav" data-page="terminal"><span>⇄</span><em>Торговля</em></button>
+  <button class="nav" data-page="terminal"><span>⌁</span><em>График</em></button>
   <button class="nav" data-page="ai"><span>✧</span><em>AI</em></button>
   <button class="nav" data-page="portfolio"><span>◉</span><em>Активы</em></button>
  </aside><main class="main" id="main"></main></div>
@@ -1178,6 +1244,46 @@ morePage = function () {
 };
 renderHoldings = function () {};
 
+
+
+/* V9 final product pass: tracker-first home, no fake portfolio/demo balance */
+homePage = function () {
+  const btc = typeof v9BySymbol === 'function' ? v9BySymbol('BTC') : assets.find(function(a){return a[0]==='BTC';});
+  const sorted = assets.slice().sort(function(a,b){return Number(b[3])-Number(a[3]);});
+  const top = sorted.slice(0,5);
+  const best = sorted[0];
+  const worst = sorted.length ? sorted[sorted.length-1] : null;
+  const price = btc ? money(btc[2]) : '—';
+  const change = btc ? v9Pct(btc[3]) : 'Ожидание данных';
+  const changeClass = btc ? v9PriceClass(btc[3]) : '';
+  const rows = top.map(function(a){
+    return '<button class="v9-home-coin" data-open-symbol="'+v9Safe(a[0])+'"><span class="v9-home-coin-main">'+v9CoinMark(a[0])+'<span><b>'+v9Safe(a[0])+'</b><small>'+v9Safe(a[1])+'</small></span></span><b class="v9-home-coin-price">'+money(a[2])+'</b><b class="v9-home-coin-change '+v9PriceClass(a[3])+'">'+v9Pct(a[3])+'</b></button>';
+  }).join('');
+  const watched = watch.length;
+  return '<div class="v9-home">'+
+    '<section class="v9-home-hero"><div><div class="v9-home-kicker">CRYPTEX AI · MARKET INTELLIGENCE</div><h1>Рынок. Данные. Понимание.</h1><p>Следи за крипторынком, сравнивай динамику активов и изучай движение цен на основе публичных данных Bybit.</p><div class="v9-home-actions"><button onclick="page=\'terminal\';render()">Открыть график <span>→</span></button><button onclick="page=\'markets\';render()">Все рынки</button></div></div><div class="v9-home-hero-mark"><b>CX</b><span>MARKET INTELLIGENCE</span></div></section>'+
+    '<div class="v9-home-section"><div><h2>Обзор рынка</h2><p>Ключевые показатели без лишних деталей</p></div><button onclick="loadRealMarkets()">↻ Обновить данные</button></div>'+
+    '<section class="v9-home-metrics"><article class="v9-home-metric"><small>BTC / USDT</small><strong>'+price+'</strong><span class="'+changeClass+'">'+change+' за 24ч</span></article><article class="v9-home-metric"><small>Доступно рынков</small><strong>'+assets.length+'</strong><span>Публичные пары Bybit Spot</span></article><article class="v9-home-metric"><small>В списке наблюдения</small><strong>'+watched+'</strong><span>Монет добавлено</span></article></section>'+
+    '<section class="v9-home-columns"><article class="v9-home-panel"><h3>Движение рынка <span class="muted" style="font-weight:400">· 24ч</span></h3>'+(rows||'<div class="v9-data-empty">Загружаем публичные котировки Bybit…</div>')+'</article>'+
+    '<article class="v9-home-panel"><h3>Быстрый доступ</h3><div class="v9-home-shortcuts"><button class="v9-home-shortcut" onclick="page=\'markets\';render()"><i>⌕</i><span><b>Рынки</b><small>Найти монету</small></span></button><button class="v9-home-shortcut" onclick="page=\'portfolio\';render()"><i>☆</i><span><b>Мои активы</b><small>Список наблюдения</small></span></button><button class="v9-home-shortcut" onclick="page=\'ai\';render()"><i>✧</i><span><b>AI Analyst</b><small>Технический анализ</small></span></button><button class="v9-home-shortcut" onclick="page=\'heatmap\';render()"><i>▦</i><span><b>Market Heatmap</b><small>Карта изменений</small></span></button></div></article></section>'+
+    '<div class="v9-home-note">CRYPTEX AI сейчас работает как трекер и аналитическая платформа: здесь нет выдуманных балансов, пополнений или реальных торговых операций. Добавляй монеты в наблюдение и следи за их рыночной стоимостью.</div>'+
+    '<div class="v9-home-section"><div><h2>Самые заметные изменения</h2><p>Лидеры роста и снижения среди загруженных пар</p></div><button onclick="page=\'markets\';render()">Открыть рынки →</button></div>'+
+    '<section class="v9-home-metrics"><article class="v9-home-metric"><small>Лидер роста</small><strong>'+(best?v9Safe(best[0]):'—')+'</strong><span class="'+(best?v9PriceClass(best[3]):'')+'">'+(best?v9Pct(best[3]):'Нет данных')+'</span></article><article class="v9-home-metric"><small>Снижение</small><strong>'+(worst?v9Safe(worst[0]):'—')+'</strong><span class="'+(worst?v9PriceClass(worst[3]):'')+'">'+(worst?v9Pct(worst[3]):'Нет данных')+'</span></article><article class="v9-home-metric"><small>Источник котировок</small><strong>Bybit</strong><span>Публичные рыночные данные</span></article></section>'+
+    '</div>';
+};
+const v9FinalMorePage = morePage;
+morePage = function(){
+  return v9FinalMorePage().replace(/<button class="v8-more-item"[^>]*onclick="v8Go\('simulator'\)"[^>]*>[\s\S]*?<\/button>/g,'');
+};
+const v9FinalWire = wire;
+wire = function(){
+  v9FinalWire();
+  const home = document.querySelector('.v9-home');
+  if(home) home.onclick = function(e){
+    const target=e.target.closest('[data-open-symbol]');
+    if(target){e.preventDefault();v9OpenSymbol(target.getAttribute('data-open-symbol'));}
+  };
+};
 
 // Restore an existing session only after every chart/API variable has initialized.
 if(user)showApp();else{let splash=$('#launchSplash');if(splash){splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},2480)}}
