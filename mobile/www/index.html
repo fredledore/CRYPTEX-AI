@@ -822,11 +822,15 @@ function getCryptexNativePlugins(){
  if(!cryptexNativePluginsPromise){
   cryptexNativePluginsPromise=Promise.all([
    import('https://esm.sh/@capacitor/app@7.1.0'),
-   import('https://esm.sh/@capacitor/browser@7.0.2'),
-   import('https://esm.sh/@capacitor/local-notifications@7.0.2')
-  ]).then(([app,browser,local])=>({App:app.App,Browser:browser.Browser,LocalNotifications:local.LocalNotifications}));
+   import('https://esm.sh/@capacitor/browser@7.0.2')
+  ]).then(([app,browser])=>({App:app.App,Browser:browser.Browser}));
  }
  return cryptexNativePluginsPromise;
+}
+let cryptexLocalNotificationsPromise=null;
+function getCryptexLocalNotifications(){
+ if(!cryptexLocalNotificationsPromise)cryptexLocalNotificationsPromise=import('https://esm.sh/@capacitor/local-notifications@7.0.2').then(x=>x.LocalNotifications);
+ return cryptexLocalNotificationsPromise;
 }
 async function handleNativeAuthUrl(callbackUrl){
  if(!supabaseClient||!callbackUrl||nativeAuthCallbackBusy)return;
@@ -1108,7 +1112,7 @@ function addAppNotification(kind,title,body,target='notifications',dedupeKey='')
 async function sendLocalNotification(item){
  if(!isNativeApp())return;
  try{
-  const {LocalNotifications}=await getCryptexNativePlugins();
+  const LocalNotifications=await getCryptexLocalNotifications();
   let perm=await LocalNotifications.checkPermissions();
   if(perm.display!=='granted')perm=await LocalNotifications.requestPermissions();
   if(perm.display!=='granted')return;
