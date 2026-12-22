@@ -25,15 +25,22 @@
 
 ### P1 — hide or finish before public launch
 
-- **AI Analyst:** source explicitly labels the AI core as not connected; current analysis is simplified technical metrics, not an AI model.
+- **AI Analyst:** an authenticated server-side model proxy and UI are now in source. It is not production-ready until the Edge Function is deployed, `OPENAI_API_KEY` is configured as a Supabase secret, rate limiting/cost controls are added, and response quality is tested.
 - **Crypto News:** no production news provider/aggregator is connected.
 - **Futures Analytics:** funding/open-interest/long-short data are not loaded.
 - **Backtesting:** strategy engine and results are not implemented.
 - **Referral:** current code/counts are local preview values; no server attribution or anti-abuse/reward ledger.
 - **Support:** user ticket creation and messaging exist, but staff reply/status authorization, notifications, rate limits and end-to-end workflow need verification.
-- **Signals:** verify background delivery; local/in-app state is not proof of Android push notifications.
+- **Notifications:** in-app inbox, local Academy reminders and foreground Bybit-list announcements are in source. Remote push while the app is closed is not configured; Firebase Cloud Messaging, Android Firebase config, device-token registration and a trusted sender are still required.
 - **Portfolio:** current holdings are local tracker entries, not a synced brokerage account or wallet. Label clearly and do not imply custody or trading.
 - **Chart indicators:** verify that every visible indicator control actually calculates and renders the selected indicator.
+
+## New AI, Academy and notification work in `v9/release-audit-fixes`
+
+- AI Analyst UI calls an authenticated Supabase Edge Function; provider keys stay server-side. Deploy the function and set secrets before use.
+- Academy is organized into three tracks using the existing ten lessons; resume position and completion sync to a per-user Supabase table with local offline fallback.
+- Notification center stores per-user inbox items locally, reads published announcements, detects newly appearing Bybit symbols after the first baseline scan, and schedules local Android learning reminders.
+- Local notifications are not remote push. Firebase Cloud Messaging remains a release dependency if closed-app push is required.
 
 ## Source audit changes in `v9/release-audit-fixes`
 
