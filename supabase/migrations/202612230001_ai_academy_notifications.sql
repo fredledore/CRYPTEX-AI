@@ -59,3 +59,36 @@ drop policy if exists "users update own academy progress" on public.academy_prog
 create policy "users update own academy progress" on public.academy_progress
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 grant select, insert, update on public.academy_progress to authenticated;
+
+-- Basic per-user AI request quota: 20 requests per UTC day.
+create table if not exists public.ai_analyst_usage (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  window_start date not null,
+  request_count integer not null default 0 check (request_count between 0 and 20),
+  primary key (user_id, window_start)
+);
+alter table public.ai_analyst_usage enable row level security;
+revoke all on public.ai_analyst_usage from public, anon, authenticated;
+
+create or replace function public.consume_ai_analyst_quota()
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_count integer;
+begin
+  if v_user is null then raise exception 'Authentication required' using errcode = '28000'; end if;
+  insert into public.ai_analyst_usage(user_id, window_start, request_count)
+  values (v_user, (now() at time zone 'UTC')::date, 1)
+  on conflict (user_id, window_start)
+  do update set request_count = public.ai_analyst_usage.request_count + 1
+    where public.ai_analyst_usage.request_count < 20
+  returning request_count into v_count;
+  return v_count is not null;
+end;
+$$;
+revoke all on function public.consume_ai_analyst_quota() from public, anon;
+grant execute on function public.consume_ai_analyst_quota() to authenticated;
