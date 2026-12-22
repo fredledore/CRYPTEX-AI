@@ -873,11 +873,11 @@ button{border-radius:13px;background:linear-gradient(145deg,#1b2c31,#132126);bor
   <button class="nav active" data-page="home"><span>⌂</span><em>Главная</em></button>
   <button class="nav" data-page="markets"><span>▤</span><em>Рынки</em></button>
   <button class="nav" data-page="terminal"><span>⌁</span><em>График</em></button>
-  <button class="nav" data-page="ai"><span>✧</span><em>AI</em></button>
+  <button class="nav" data-page="profile"><span>◎</span><em>Профиль</em></button>
   <button class="nav" data-page="portfolio"><span>◉</span><em>Активы</em></button>
  </aside><main class="main" id="main"></main></div>
 </div>
-<nav class="v8-bottom" id="v8Bottom"><button data-v8page="home"><span>⌂</span>Главная</button><button data-v8page="markets"><span>▤</span>Рынки</button><button data-v8page="terminal"><span>⌁</span>График</button><button data-v8page="portfolio"><span>◉</span>Активы</button><button data-v8page="more"><span>☷</span>Ещё</button></nav>
+<nav class="v8-bottom" id="v8Bottom"><button data-v8page="home"><span>⌂</span>Главная</button><button data-v8page="markets"><span>▤</span>Рынки</button><button data-v8page="terminal"><span>⌁</span>График</button><button data-v8page="portfolio"><span>◉</span>Активы</button><button data-v8page="profile"><span>◎</span>Профиль</button></nav>
 <div id="launchSplash" class="launch-splash hidden"><div class="assemble-stage" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="launch-mark">C</div></div><div class="launch-word">CRYPTEX <b>AI</b></div><div class="launch-line"><i></i></div><div class="launch-caption">DIGITAL INTELLIGENCE INITIALIZED</div></div>
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalContent"></div></div><div id="toast" class="toast hidden"></div>
 <script src="./vendor/supabase.js"></script>
@@ -1365,7 +1365,7 @@ async function initNotifications(){
  }
 }
 
-function v8Go(p){if(p==='simulator'){toast('Этот раздел пока недоступен. Сейчас CRYPTEX AI — трекер рынка.');p='markets';}page=p;render();const grouped=['more','ai','radar','whales','academy','notifications','referral','support','profile','legal','admin','news','futures','backtest','screener','heatmap','simulator','signals','settings'];document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===(grouped.includes(p)?'more':p)));}
+function v8Go(p){if(p==='simulator'){toast('Этот раздел пока недоступен. Сейчас CRYPTEX AI — трекер рынка.');p='markets';}page=p;render();const grouped=['more','ai','radar','whales','academy','notifications','referral','support','legal','admin','news','futures','backtest','screener','heatmap','simulator','signals','settings'];document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===(grouped.includes(p)?'more':p)));}
 function v8Head(title,sub){return `<div class="page-title"><div><h1>${title}</h1><div class="muted">${sub}</div></div><span class="v8-badge">CRYPTEX V9</span></div>`}
 function v9VideoInfo(){toast('Видеотека: подключение проверенных видеоматериалов — следующий этап.')}
 const ACADEMY_TRACKS=[
