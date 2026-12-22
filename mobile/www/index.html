@@ -430,6 +430,13 @@ button.active{background:linear-gradient(135deg,#174b3b,#17352f)!important;borde
 @media(prefers-color-scheme:light){:root{color-scheme:dark;--ui-bg:#080b12;--ui-surface:#10151f;--ui-surface-raised:#151d29;--ui-border:#263241;--ui-fg:#eef3f8;--ui-muted:#91a0b1;--ui-accent:#32d6a0;--ui-good:#32d6a0}html,body,#app,.top,.sidebar,.v8-bottom.visible{background-color:#080b12!important;color:#eef3f8!important}.top,.sidebar,.v8-bottom.visible{background:#0b111bf2!important;border-color:#263241!important}.top-right button{color:#eef3f8!important;background:#192635!important;border-color:#304255!important}}
 @media(max-width:700px){.sidebar{background:#0b111bf5!important;border-top-color:#263849!important}.nav.active{background:linear-gradient(135deg,#173b32,#172a2a)!important;border-color:#28745c!important}}
 
+
+/* AUTH interaction safety: decorative layers must never intercept taps */
+#auth:before,#auth:after{pointer-events:none!important}
+#auth .auth-card{position:relative!important;z-index:5!important;pointer-events:auto!important}
+#auth .auth-card form,#auth .auth-card button,#auth .auth-card a,#auth .auth-card input{position:relative;z-index:6;pointer-events:auto!important}
+#auth .auth-card button:disabled{opacity:.65}
+
 </style><style>
 /* CRYPTEX AI — Digital Assemble launch sequence (3 seconds) */
 .launch-splash{background:radial-gradient(ellipse at 50% 48%,#172b4b 0,#0b1222 48%,#060a13 82%);gap:15px}
