@@ -711,6 +711,34 @@ button{color:inherit}
 @media(max-width:760px){.v9-home-hero{grid-template-columns:1fr;padding:23px}.v9-home-hero-mark{display:none}.v9-home-columns{grid-template-columns:1fr}.v9-live-grid{grid-template-columns:1fr}.v9-home-metrics{gap:7px}.v9-home-metric{padding:12px 10px}.v9-home-metric small{font-size:9px}.v9-home-coin{grid-template-columns:minmax(0,1fr) auto;gap:7px}.v9-home-coin-price{display:none}.v9-chart-toolbar{align-items:flex-start}.v9-chart-ranges{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:4px}.v9-chart-ranges button{flex:0 0 auto}.v9-chart-tools{flex-wrap:nowrap;overflow-x:auto}.v9-chart-tools button{flex:0 0 auto;white-space:nowrap}.v9-asset-card{align-items:flex-start;flex-wrap:wrap}}
 @media(max-width:420px){.v9-home-metric strong{font-size:15px}.v9-home-section h2{font-size:15px}.v9-trade-side{width:52px;flex-basis:52px;font-size:8px}.v9-chart-wrap{min-height:350px!important;height:52vh!important}}
 </style>
+<style id="cryptex-v9-screenshot-fixes">
+@media(max-width:700px){
+.top{background:rgba(8,13,24,.97)!important;color:#f2f7ff!important;border-bottom:1px solid #263852!important;box-shadow:0 8px 26px #0005!important}
+.top .brand,.top .brand b{color:#f2f7ff!important}.top .brand b{color:#32e6b5!important}
+.top-right button{background:#172338!important;color:#f2f7ff!important;border:1px solid #30415d!important}
+.v8-bottom.visible{background:rgba(8,13,24,.98)!important;border-top:1px solid #263852!important;box-shadow:0 -10px 28px #0006!important}
+.v8-bottom button{color:#91a2ba!important}.v8-bottom button.active{background:linear-gradient(135deg,#174a3d,#16352f)!important;color:#eafff7!important}
+}
+.ai-analyst-page{display:grid;gap:14px;min-width:0}.ai-analyst-page .page-title{margin:0}
+.ai-analyst-page .page-title h1{color:#f2f7ff!important}.ai-analyst-page .page-title .muted{color:#aab8cd!important}
+.ai-analyst-page .v8-card{background:linear-gradient(145deg,#121f31,#0d1726)!important;border:1px solid #2b3d58!important;border-radius:20px!important;color:#edf4ff!important;box-shadow:0 14px 36px #0004,inset 0 1px #ffffff08!important;padding:18px!important}
+.ai-analyst-page .section-title{color:#f2f7ff!important}.ai-analyst-page .v8-muted{color:#aab8cd!important}
+.ai-analyst-page .v8-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ai-analyst-page .stat{min-width:0;background:linear-gradient(145deg,#17263a,#111d2d)!important;border:1px solid #30435f!important;border-radius:15px!important;color:#edf4ff!important;padding:15px!important}
+.ai-analyst-page .stat small{color:#9eafc5!important}.ai-analyst-page .stat strong{color:#f4f8ff!important;font-size:19px}.ai-analyst-page .stat span{color:#aab8cd!important;font-size:11px}
+.ai-analyst-page #aiHistory>div{background:#111e30!important;border:1px solid #2b3d58!important;color:#edf4ff!important}
+.ai-analyst-page #aiHistory>div:first-child{background:#1b2c49!important}
+.ai-analyst-page .v8-field{width:100%;min-height:105px;resize:vertical;background:#0a1422!important;color:#f2f7ff!important;border:1px solid #30435f!important;border-radius:14px!important;padding:14px!important;outline:none}
+.ai-analyst-page .v8-field::placeholder{color:#71829a!important}.ai-analyst-page .v8-field:focus{border-color:#648cff!important;box-shadow:0 0 0 3px #648cff22}
+.ai-analyst-page .v8-list{display:grid;gap:10px;color:#c5d0df;line-height:1.5}.ai-analyst-page .chart-note{color:#8496ad!important;line-height:1.5}
+.v9-home-mover{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,auto) minmax(58px,auto);align-items:center;gap:10px;width:100%;min-width:0;padding:12px 0;border:0;border-bottom:1px solid #26354a;border-radius:0;background:transparent;color:#edf4ff;text-align:left;cursor:pointer}
+.v9-home-mover:last-child{border-bottom:0}.v9-home-mover>div{min-width:0;display:grid;gap:3px}
+.v9-home-mover>div b{font-size:13px;color:#f2f7ff}.v9-home-mover>div small{font-size:10px;color:#91a2ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v9-home-mover>strong{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#e8f0fa}
+.v9-home-mover>span{font-size:11px;text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v9-positive{color:#32e6ad!important}.v9-negative{color:#ff647f!important}
+@media(max-width:420px){.ai-analyst-page .v8-card{padding:14px!important}.ai-analyst-page .v8-grid{grid-template-columns:1fr}.v9-home-mover{grid-template-columns:minmax(0,1fr) auto;gap:5px 9px}.v9-home-mover>strong{grid-column:2;grid-row:1}.v9-home-mover>span{grid-column:2;grid-row:2}.v9-home-mover>div{grid-row:1/3}}
+</style>
 </head>
 <body>
 <section id="auth">
@@ -909,10 +937,10 @@ function coinRow(a){return `<div class="coin-row"><div><div class="coin-name">${
 function marketPage(){let arr=page==='watchlist'?assets.filter(a=>watch.includes(a[0])):assets;return `<div class="page-title"><div><h1>${page==='watchlist'?'Избранное':'Рынки'}</h1><div class="muted">Отслеживание криптовалют · Bybit Spot</div></div><button onclick="loadRealMarkets()">↻ Обновить котировки</button><input id="search" placeholder="Поиск монеты..." style="background:#101a2a;border:1px solid var(--line);border-radius:10px;padding:11px;color:white"></div><div class="box"><div class="coin-row muted"><span>Актив</span><span>Цена</span><span>24ч</span></div><div id="coinList">${arr.length?arr.map(a=>`<div class="coin-row"><div><b>${a[0]}</b> <span class="muted">${a[1]}</span></div><b>${money(a[2])}</b><span class="${a[3]>=0?'green':'red'}">${a[3]>=0?'+':''}${a[3]}%</span></div>`).join(''):'<div class="v9-data-empty">Загружаем реальные котировки Bybit. Если данные не появятся, проверь подключение к интернету.</div>'}</div></div><p class="chart-note">Список обновляется через публичный API Bybit; перед использованием сверяй данные с биржей.</p>`}
 function aiPage(){
  const history=v8Get('aiHistory',[]);
- return `<div class="page-title"><div><h1>AI Analyst</h1><div class="muted">AI-помощник с анализом актуального снимка Bybit Spot</div></div><span class="pill">AI ANALYST</span></div>
+ return `<div class="ai-analyst-page"><div class="page-title"><div><h1>AI Analyst</h1><div class="muted">AI-помощник с анализом актуального снимка Bybit Spot</div></div><span class="pill">AI ANALYST</span></div>
  <div class="v8-card" style="border-color:#3c5275;background:linear-gradient(145deg,#17243a,#101827)"><div class="section-title"><span>✧ CRYPTEX AI Analyst</span><span class="v8-badge">BETA</span></div><p class="v8-muted">Задавай вопросы о рыночной структуре, волатильности, сценариях и рисках. Ответы формируются моделью на сервере и не являются гарантированными прогнозами.</p><div class="v8-grid"><div class="stat"><small>Источник</small><strong>Bybit Spot</strong><span>Публичные котировки</span></div><div class="stat"><small>Активов в снимке</small><strong>${assets.length}</strong><span>Последняя загрузка приложения</span></div></div></div>
  <div class="v8-card" style="margin-top:12px"><div class="section-title">Спроси аналитика</div><div id="aiHistory" style="display:grid;gap:10px;margin:12px 0;max-height:48vh;overflow:auto">${history.length?history.map(x=>`<div style="padding:12px;border-radius:13px;background:${x.role==='user'?'#243452':'#111d2d'};border:1px solid #2a3d58"><b style="font-size:11px;color:${x.role==='user'?'#a9c1ff':'#55d6bd'}">${x.role==='user'?'ТЫ':'CRYPTEX AI'}</b><div style="white-space:pre-wrap;line-height:1.55;margin-top:5px">${escapeHtml(x.content)}</div></div>`).join(''):'<p class="v8-muted">Например: «Разбери текущую ситуацию BTC/USDT и перечисли бычий, базовый и медвежий сценарии».</p>'}</div><textarea id="aiQuestion" class="v8-field" rows="3" maxlength="2000" placeholder="Напиши вопрос по рынку..."></textarea><div class="action-row" style="margin-top:10px"><button class="v8-primary" id="aiAskButton" onclick="askAiAnalyst()">Отправить вопрос</button><button onclick="clearAiHistory()">Очистить диалог</button></div><div id="aiStatus" class="v8-muted" style="margin-top:9px">Ответы требуют настроенного серверного AI API.</div></div>
- <div class="v8-card" style="margin-top:12px"><h3>Что умеет аналитик</h3><div class="v8-list"><div>• Разбирать рыночный контекст и динамику выбранных активов.</div><div>• Сравнивать альтернативные сценарии и условия их отмены.</div><div>• Объяснять индикаторы, свечи, объёмы и рыночные риски.</div><div>• Отвечать на вопросы по обучению и торговой дисциплине.</div></div><p class="chart-note">AI может ошибаться. Не передавай ему пароли, API-ключи и личные финансовые данные.</p></div>`;
+ <div class="v8-card" style="margin-top:12px"><h3>Что умеет аналитик</h3><div class="v8-list"><div>• Разбирать рыночный контекст и динамику выбранных активов.</div><div>• Сравнивать альтернативные сценарии и условия их отмены.</div><div>• Объяснять индикаторы, свечи, объёмы и рыночные риски.</div><div>• Отвечать на вопросы по обучению и торговой дисциплине.</div></div><p class="chart-note">AI может ошибаться. Не передавай ему пароли, API-ключи и личные финансовые данные.</p></div></div>`;
 }
 async function askAiAnalyst(){
  const input=$('#aiQuestion'),button=$('#aiAskButton'),status=$('#aiStatus');
