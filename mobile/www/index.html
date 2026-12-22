@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f8"><title>CRYPTEX AI V9 — Minimal Luxury</title>
+<meta name="theme-color" content="#080b12"><title>CRYPTEX AI V9 — Minimal Luxury</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#243249;--text:#eaf1fb;--muted:#8493aa;--green:#29d6a0;--red:#ff647c;--blue:#6c8cff}
@@ -391,6 +391,44 @@ body.lesson-open #modal .modal-card{width:min(760px,100%);margin:0 auto}
 .v9-chart-quote{padding-bottom:8px!important}
 .v9-chart-wrap{height:300px!important;min-height:260px}
 @media(max-width:700px){.v9-chart-wrap{height:260px!important;min-height:240px}.v9-chart-shell{padding:10px!important}.v9-market-list-head,.v9-market-row{grid-template-columns:minmax(0,1fr) minmax(92px,.72fr) 32px;padding:8px 9px;gap:6px}.v9-market-open .v9-coin-mark{width:29px;height:29px;flex-basis:29px}.v9-market-open small{display:none}.v9-chart-quote{align-items:center}.v9-chart-coin .v9-coin-mark{width:34px;height:34px;flex-basis:34px}}
+
+
+/* CRYPTEX AI V9 — Dark Premium global theme */
+:root{color-scheme:dark;--bg:#080b12;--panel:#10151f;--panel2:#151d29;--line:#263241;--text:#eef3f8;--muted:#91a0b1;--green:#32d6a0;--red:#ff6478;--blue:#7294ff;--ui-bg:#080b12;--ui-surface:#10151f;--ui-surface-raised:#151d29;--ui-border:#263241;--ui-fg:#eef3f8;--ui-muted:#91a0b1;--ui-accent:#32d6a0;--ui-good:#32d6a0}
+html,body,#app{background:#080b12!important;color:#eef3f8!important}
+body{background:radial-gradient(ellipse at 50% -18%,#1b2b42 0,transparent 48%),radial-gradient(ellipse at 100% 55%,#102b25 0,transparent 34%),#080b12!important}
+.top,.sidebar,.v8-bottom.visible{background:#0b111bf2!important;border-color:#263241!important;box-shadow:0 10px 32px #0005!important}
+.nav{color:#a7b3c2!important}.nav.active,.v8-bottom button.active{background:linear-gradient(135deg,#173b32,#172a2a)!important;border-color:#28745c!important;color:#eafff6!important;box-shadow:0 5px 22px #20c58b1c!important}
+.nav.active em,.v8-bottom button.active{color:#eafff6!important}
+.box,.stat,.chart-box,.v8-card,.v8-more-item,.v8-course-card,.v8-academy-hero,.v8-home-carousel,.v9-global-footer,.v9-video-card,.v9-home-panel,.v9-home-metric,.v9-home-hero,.v9-market-panel,.v9-chart-shell,.signal,.modal-card{background:linear-gradient(145deg,#121b28,#0e1520)!important;color:#eef3f8!important;border:1px solid #293849!important;box-shadow:0 12px 34px #0004,inset 0 1px #ffffff08!important}
+.box p,.stat small,.v8-card p,.v8-muted,.v8-course-info small,.v8-course-foot,.v9-global-footer p,.v9-video-meta p,.v9-home-section p,.v9-home-metric small,.v9-home-metric span,.v9-market-open small{color:#91a0b1!important}
+.v8-more-item,.v8-course-card{color:#eef3f8!important}.v8-more-item .mi-icon{color:#55d9ad!important}
+.v8-home-carousel{background:#111b29!important}.v8-home-slide:before{background:linear-gradient(90deg,#080d18f2 0%,#101b2cdd 58%,#101b2c66 100%)!important}.v8-home-slide .slide-tag{color:#55d9ad!important}.v8-home-slide .slide-cta{background:linear-gradient(110deg,#32d6a0,#65d8bd)!important;color:#07130f!important}
+.v8-academy-hero{background:linear-gradient(100deg,#101b2cf2,#15352fbb),url('https://images.unsplash.com/photo-1640340434855-6084b1f4901c?auto=format&fit=crop&w=1400&q=85') center/cover!important}
+.v8-course-foot strong,.brand b{color:#32d6a0!important}
+.v8-bottom button{color:#91a0b1!important}.v8-bottom button.active{background:#14352e!important}
+.chart-box,.chart-wrap,.v9-chart-shell,.v9-chart-wrap{background:#0b121d!important;border-color:#263849!important}
+.v9-market-row,.v9-market-list-head{border-color:#263241!important;color:#eef3f8!important}
+.v9-market-quote strong,.v9-market-open,.v9-market-open b,.v9-market-row strong{color:#eef3f8!important}
+.v9-watch-toggle{color:#aab7c6!important;background:#17212d!important;border-color:#344252!important}.v9-watch-toggle.is-saved{color:#f2c45c!important;background:#332b18!important;border-color:#6a5528!important}
+.v9-global-footer{background:linear-gradient(145deg,#121b28,#0e1520)!important;border-color:#293849!important;color:#eef3f8!important}
+.v9-global-tags span,.v9-video-chapters span{background:#172231!important;border-color:#2b3b4d!important;color:#b9c5d2!important}
+.v9-video-card{background:#101823!important}.v9-video-meta p{color:#a0adbb!important}
+.v8-lesson-modal,.v8-lesson-top,.v8-lesson-visual{background:#111a27!important;color:#eef3f8!important;border-color:#2b3b4d!important}
+.v8-lesson-scroll .academy-article,.v8-lesson-scroll .academy-article p{color:#d0d9e3!important}.v8-lesson-scroll .academy-article h3{color:#65dcb5!important}
+#modal .v8-card:has(#v8QuizOptions){background:#172231!important;border-color:#34465a!important;color:#eef3f8!important}
+#modal .v8-card:has(#v8QuizOptions) h3,#modal .v8-card:has(#v8QuizOptions) p,#modal .v8-card:has(#v8QuizOptions) label,#modal .v8-card:has(#v8QuizOptions) span{color:#eef3f8!important}
+#modal .v8-card:has(#v8QuizOptions) .v8-muted{color:#a8b5c5!important}
+button{color:#eaf2f8!important;background:linear-gradient(145deg,#192635,#121d2a)!important;border-color:#304255!important}
+button.active{background:linear-gradient(135deg,#174b3b,#17352f)!important;border-color:#32a77f!important;color:#effff8!important}
+.primary,.v8-primary,.auth-card .primary{background:linear-gradient(105deg,#32d6a0,#55c9ae)!important;color:#06150f!important;border:0!important}
+.field input,.v8-field,input,textarea,select{background:#0b1420!important;color:#eef3f8!important;border-color:#304255!important}
+.modal{background:#000b!important}
+.coin-row,.setting-line,.data-table td,.data-table th{border-color:#263241!important}
+.v9-home-hero h1,.v9-home-section h2,.v9-home-panel h3{color:#f2f6fb!important}
+.v9-home-hero p{color:#a9b7c7!important}
+@media(prefers-color-scheme:light){:root{color-scheme:dark;--ui-bg:#080b12;--ui-surface:#10151f;--ui-surface-raised:#151d29;--ui-border:#263241;--ui-fg:#eef3f8;--ui-muted:#91a0b1;--ui-accent:#32d6a0;--ui-good:#32d6a0}html,body,#app,.top,.sidebar,.v8-bottom.visible{background-color:#080b12!important;color:#eef3f8!important}.top,.sidebar,.v8-bottom.visible{background:#0b111bf2!important;border-color:#263241!important}.top-right button{color:#eef3f8!important;background:#192635!important;border-color:#304255!important}}
+@media(max-width:700px){.sidebar{background:#0b111bf5!important;border-top-color:#263849!important}.nav.active{background:linear-gradient(135deg,#173b32,#172a2a)!important;border-color:#28745c!important}}
 
 </style><style>
 /* CRYPTEX AI — Digital Assemble launch sequence (3 seconds) */
