@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b12"><title>CRYPTEX AI V9 — Minimal Luxury</title>
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script defer src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#243249;--text:#eaf1fb;--muted:#8493aa;--green:#29d6a0;--red:#ff647c;--blue:#6c8cff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172744 0,transparent 55%),var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#172338;border-radius:10px;padding:9px 12px}button:hover{border-color:#6c8cff}button.active{background:#263c61;border-color:#7896ff;color:#fff}.hidden{display:none!important}.muted{color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}
@@ -727,7 +727,19 @@ const assets=[['BTC','Bitcoin',67250.4,1.82],['ETH','Ethereum',3521.8,2.41],['SO
 function toast(t){$('#toast').textContent=t;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),2400)}
 const SUPABASE_URL='https://fslmcxlsfmqbdpprryob.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_GZfkLy4MKqhQdDbjN520iQ_z_Ykbaw4';
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let supabaseClient=null;
+try{
+ if(!window.supabase||typeof window.supabase.createClient!=='function') throw new Error('Supabase SDK не найден: vendor/supabase.js отсутствует или не загрузился.');
+ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+}catch(err){
+ console.error('Supabase startup:',err);
+ const status=document.createElement('div');
+ status.id='authRuntimeStatus';
+ status.setAttribute('role','alert');
+ status.style.cssText='margin:12px 0;padding:11px 12px;border:1px solid #8a4b57;border-radius:10px;background:#351b27;color:#ffdce2;font-size:12px;line-height:1.5';
+ status.textContent='Не удалось запустить авторизацию. Перезапусти приложение или установи актуальную версию. Если ошибка повторится, сообщи в поддержку.';
+ $('#authForm').prepend(status);
+}
 $('#switchMode').onclick=()=>{register=!register;const card=$('#auth .auth-card'),f=$('#authForm');card.classList.remove('auth-card-switch');f.classList.remove('auth-refresh');void card.offsetWidth;card.classList.add('auth-card-switch');f.classList.add('auth-refresh');$('#authTitle').textContent=register?'Создать аккаунт':'С возвращением';$('#authDesc').textContent=register?'Создай аккаунт и настрой своё рыночное пространство.':'Войди, чтобы открыть свой торговый терминал.';$('#nameField').classList.toggle('hidden',!register);$('#authSubmit').querySelector('span').textContent=register?'Создать аккаунт':'Войти в терминал';$('#password').autocomplete=register?'new-password':'current-password';$('#switchText').textContent=register?'Уже есть аккаунт?':'Нет аккаунта?';$('#switchMode').textContent=register?'Войти':'Создать аккаунт';setTimeout(()=>{card.classList.remove('auth-card-switch');f.classList.remove('auth-refresh')},650)};
 const V8_LEGAL_VERSIONS={terms:'0.1-preview',privacy:'0.1-preview',personal_data:'0.1-preview'};
 async function v8RequireLegalConsent(authUser){
@@ -752,6 +764,7 @@ async function loadCloudProfile(authUser){
  showApp();
 }
 $('#authSubmit').onclick=async()=>{
+ if(!supabaseClient)return toast('Авторизация не запустилась. Перезапусти приложение и попробуй снова.');
  const e=$('#email').value.trim().toLowerCase(),p=$('#password').value,n=$('#name').value.trim();
  if(!e.includes('@')||p.length<6)return toast('Проверь email и пароль (минимум 6 символов).');
  const btn=$('#authSubmit');btn.disabled=true;
@@ -789,7 +802,7 @@ function getCryptexNativePlugins(){
  return cryptexNativePluginsPromise;
 }
 async function handleNativeAuthUrl(callbackUrl){
- if(!callbackUrl||nativeAuthCallbackBusy)return;
+ if(!supabaseClient||!callbackUrl||nativeAuthCallbackBusy)return;
  nativeAuthCallbackBusy=true;
  try{
   const parsed=new URL(callbackUrl);
@@ -806,18 +819,21 @@ async function handleNativeAuthUrl(callbackUrl){
     if(error)throw error;
     if(data.user)await loadCloudProfile(data.user);
    }else if(parsed.searchParams.get('error_description')){
-    toast(decodeURIComponent(parsed.searchParams.get('error_description').replace(/\\+/g,' ')));
+    toast(parsed.searchParams.get('error_description'));
    }
   }
  }catch(err){console.error('Native OAuth callback:',err);toast('Не удалось завершить вход Google. Попробуй ещё раз.');}
  finally{nativeAuthCallbackBusy=false;}
 }
 if(isNativeApp()){
- getCryptexNativePlugins().then(({App})=>{
-  App.addListener('appUrlOpen',event=>handleNativeAuthUrl(event.url));
+ getCryptexNativePlugins().then(async({App})=>{
+  await App.addListener('appUrlOpen',event=>handleNativeAuthUrl(event.url));
+  const launch=await App.getLaunchUrl();
+  if(launch?.url)await handleNativeAuthUrl(launch.url);
  }).catch(err=>{console.error('Native app listener:',err);toast('Не удалось подключить возврат из Google.');});
 }
 $('#googleAuth').onclick=async()=>{
+ if(!supabaseClient)return toast('Авторизация не запустилась. Перезапусти приложение и попробуй снова.');
  const native=isNativeApp();
  try{
   const redirectTo=native?CRYPTEX_NATIVE_REDIRECT:location.href;
@@ -841,11 +857,12 @@ async function logout(){
 }
 $('#logout').onclick=logout;
 (async()=>{
+ if(!supabaseClient)return;
  const {data,error}=await supabaseClient.auth.getSession();
  if(error){console.error(error);return;}
  if(data.session?.user) await loadCloudProfile(data.session.user);
 })();
-supabaseClient.auth.onAuthStateChange((event,session)=>{
+if(supabaseClient)supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(session?.user && !user) setTimeout(()=>loadCloudProfile(session.user),0);
  if(event==='SIGNED_OUT'){user=null;$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');}
 });
