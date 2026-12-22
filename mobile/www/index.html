@@ -1184,6 +1184,8 @@ function markAllNotificationsRead(){v8Set('appNotifications',notificationList().
 function openAppNotification(id){const list=notificationList(),item=list.find(x=>x.id===id);if(!item)return;item.read=true;v8Set('appNotifications',list);page=item.target||'notifications';render()}
 let localNotificationActionListenerReady=false;
 async function initNotifications(){
+ const courseDone=v8Get('academyDone',[]),courseStarted=v8Get('academyLastActivity',0);
+ if(!courseStarted&&courseDone.length===0)addAppNotification('academy','Начни обучение в CRYPTEX Academy','Открой первый курс и изучай крипторынок по шагам. Прогресс сохранится в твоём аккаунте.','academy','academy-welcome');
  if(isNativeApp()&&!localNotificationActionListenerReady){
   try{
    const LocalNotifications=await getCryptexLocalNotifications();
