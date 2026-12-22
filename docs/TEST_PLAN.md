@@ -70,3 +70,18 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 - [ ] Verify new symbols detected after the first Bybit market baseline create a notification; confirm this is a newly detected tracked symbol, not proof of a just-listed token.
 - [ ] Verify notification preferences, read state and per-user isolation.
 - [ ] Do not claim closed-app remote push until Firebase Cloud Messaging, device-token registration and a trusted server sender are configured and tested.
+
+## V10 visual and feature acceptance
+
+- [ ] Verify the restrained emerald glass design is readable in light conditions and on small Android screens.
+- [ ] Verify login, registration, password confirmation, show/hide password and password recovery.
+- [ ] Verify email/password and Google OAuth flows remain connected to the existing Supabase project.
+- [ ] Verify the minimalist dashboard uses only real Bybit values and has a useful loading/empty state.
+- [ ] Verify AI Analyst exposes only Market Scenarios and Coin Analysis and calls the existing server-side `ai-analyst` function.
+- [ ] Verify Watchlist additions/removals persist after app restart and search works in both Markets and Watchlist.
+- [ ] Verify Heatmap filters use real 24-hour changes and tile sizing is based on available 24-hour turnover, not an invented market-cap value.
+- [ ] Verify portfolio totals and allocations use locally entered holdings and current Bybit prices; no purchase P&L is claimed without transaction cost basis.
+- [ ] Verify price alerts persist locally, trigger once when a fresh Bybit quote meets the condition, and create an in-app notification.
+- [ ] Verify Android local notification permission and delivery when supported; do not claim remote push delivery while the app is closed.
+- [ ] Apply `202612230002_v10_support_read_access.sql` after the support hardening migration; verify User A can read only their own ticket/messages and staff can read tickets as authorized.
+- [ ] Verify the support screen no longer shows a table permission error after the migration is applied to the target Supabase project.
