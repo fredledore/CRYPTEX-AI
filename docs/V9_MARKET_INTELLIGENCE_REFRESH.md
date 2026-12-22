@@ -36,7 +36,7 @@ This update is isolated to `v9/minimal-luxury-global`. It does not merge or modi
 - Public Bybit Spot market data remains the source for prices, candles, order book and recent trades.
 - No fabricated balances, wallet holdings, sample trades or sample quote values are introduced into the refreshed screens.
 - The tracked-assets list is a personal watchlist, not a financial portfolio or custody wallet.
-- Existing simulator code may remain in the legacy codebase, but its entry is no longer exposed in the refreshed More menu.
+- The simulator entry is removed from More and legacy navigation redirects that route to Markets. Historical demo code remains internal but is not exposed in the tracker UI.
 
 ## Validation performed
 - Parsed the injected V9 JavaScript and the complete final inline application script with the JavaScript engine; both syntax checks passed.
