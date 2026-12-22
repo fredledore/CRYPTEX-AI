@@ -78,7 +78,7 @@ Run on a deployed HTTPS preview and on at least one physical Android device usin
 - [ ] Verify email/password and Google OAuth flows remain connected to the existing Supabase project.
 - [ ] Verify the minimalist dashboard uses only real Bybit values and has a useful loading/empty state.
 - [ ] Verify AI Analyst exposes only Market Scenarios and Coin Analysis and calls the existing server-side `ai-analyst` function.
-- [ ] Verify Watchlist additions/removals persist after app restart and search works in both Markets and Watchlist.
+- [ ] Apply `202612230003_v10_watchlist_sync.sql`; verify Watchlist syncs across sessions/devices and search works in both Markets and Watchlist. Confirm local fallback when the migration is not yet deployed.
 - [ ] Verify Heatmap filters use real 24-hour changes and tile sizing is based on available 24-hour turnover, not an invented market-cap value.
 - [ ] Verify portfolio totals and allocations use locally entered holdings and current Bybit prices; no purchase P&L is claimed without transaction cost basis.
 - [ ] Verify price alerts persist locally, trigger once when a fresh Bybit quote meets the condition, and create an in-app notification.
