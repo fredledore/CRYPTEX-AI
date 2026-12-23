@@ -1018,6 +1018,7 @@ $('#authSubmit').onclick=async()=>{
  if(register&&p!==cp){setAuthError('Пароли не совпадают.');return}
  if(register&&!n){setAuthError('Введи имя.');return}
  const btn=$('#authSubmit');btn.disabled=true;btn.querySelector('span').textContent='Входим…';
+ try{
   if(register){
    const {data,error}=await supabaseClient.auth.signUp({email:e,password:p,options:{data:{name:n},emailRedirectTo:location.href}});
    if(error)throw error;
