@@ -919,6 +919,9 @@ body{overflow:hidden!important}
 }
 #auth.auth-keyboard-open .auth-shell{margin:0 auto!important;padding-top:12px!important;padding-bottom:16px!important}
 #auth.auth-keyboard-open .auth-foot{margin-bottom:8px!important}
+.auth-error{margin:10px 0 0;padding:10px 12px;border:1px solid #ef667a66;border-radius:10px;background:#4b1f2b;color:#ffd9df;font-size:12px;line-height:1.45}.auth-error[hidden]{display:none!important}
+#auth.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#app.hidden{display:none!important}
 html,body,#auth{scrollbar-width:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,#auth::-webkit-scrollbar{display:none}
 </style></head>
@@ -936,6 +939,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#auth::-webkit-scrollbar{display
     <div class="field"><label>ПАРОЛЬ</label><div class="auth-password-wrap"><input id="password" type="password" placeholder="Минимум 6 символов" autocomplete="current-password"><button type="button" class="auth-password-toggle" id="togglePassword" aria-label="Показать пароль">Показать</button></div></div>
     <div id="confirmPasswordField" class="field hidden"><label>ПОВТОРИ ПАРОЛЬ</label><input id="confirmPassword" type="password" placeholder="Повтори пароль" autocomplete="new-password"></div>
     <button type="button" class="auth-forgot" id="forgotPassword">Забыли пароль?</button>
+    <div id="authError" class="auth-error" role="alert" aria-live="polite" hidden></div>
     <button class="primary" id="authSubmit"><span>Войти в терминал</span><b><svg class="cx-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></b></button>
     <button type="button" id="googleAuth" class="google-auth" style="width:100%;margin-top:10px;padding:12px;background:#172238;border:1px solid #3b4965;border-radius:13px">Продолжить с Google</button>
     <div class="switch"><span id="switchText">Нет аккаунта?</span> <a id="switchMode">Создать аккаунт</a></div>
@@ -1004,16 +1008,17 @@ async function loadCloudProfile(authUser){
  await v10LoadCloudWatchlist(authUser.id);
  showApp();
 }
+function setAuthError(message){const el=$('#authError');if(!el)return;el.textContent=message||'';el.hidden=!message;}
 $('#authSubmit').onclick=async()=>{
- if(!supabaseClient)return toast('Авторизация не запустилась. Перезапусти приложение и попробуй снова.');
+ setAuthError('');
+ if(!supabaseClient){setAuthError('Сервис авторизации временно недоступен. Перезапусти приложение и попробуй снова.');return}
  const e=$('#email').value.trim().toLowerCase(),p=$('#password').value,n=$('#name').value.trim(),cp=$('#confirmPassword').value;
- if(!e.includes('@')||p.length<6)return toast('Проверь email и пароль (минимум 6 символов).');
- if(register&&p.length<8)return toast('Для нового аккаунта используй пароль минимум из 8 символов.');
- if(register&&p!==cp)return toast('Пароли не совпадают.');
- const btn=$('#authSubmit');btn.disabled=true;
- try{
+ if(!e.includes('@')||p.length<6){setAuthError('Проверь email и пароль. Пароль должен содержать минимум 6 символов.');return}
+ if(register&&p.length<8){setAuthError('Для нового аккаунта используй пароль минимум из 8 символов.');return}
+ if(register&&p!==cp){setAuthError('Пароли не совпадают.');return}
+ if(register&&!n){setAuthError('Введи имя.');return}
+ const btn=$('#authSubmit');btn.disabled=true;btn.querySelector('span').textContent='Входим…';
   if(register){
-   if(!n)return toast('Введи имя.');
    const {data,error}=await supabaseClient.auth.signUp({email:e,password:p,options:{data:{name:n},emailRedirectTo:location.href}});
    if(error)throw error;
    if(data.session) await loadCloudProfile(data.user);
@@ -1024,12 +1029,14 @@ $('#authSubmit').onclick=async()=>{
    await loadCloudProfile(data.user);
   }
  }catch(err){
+   console.error('Email authentication:',err);
    const msg=String(err?.message||'');
-   if(/rate limit|email rate|too many requests/i.test(msg))toast('Лимит писем Supabase исчерпан. Подожди и попробуй позже или используй Google.');
-   else if(/user already registered/i.test(msg))toast('Этот email уже зарегистрирован. Переключись на «Войти».');
-   else toast(msg||'Ошибка авторизации');
-  }
- finally{btn.disabled=false;}
+   if(/invalid login credentials/i.test(msg))setAuthError('Неверный email или пароль. Проверь данные и попробуй ещё раз.');
+   else if(/email not confirmed/i.test(msg))setAuthError('Подтверди email по ссылке из письма, затем войди.');
+   else if(/rate limit|email rate|too many requests/i.test(msg))setAuthError('Слишком много попыток. Подожди немного и попробуй снова.');
+   else if(/user already registered/i.test(msg))setAuthError('Этот email уже зарегистрирован. Переключись на «Войти».');
+   else setAuthError(msg||'Не удалось выполнить вход. Проверь подключение и попробуй снова.');
+  }finally{btn.disabled=false;btn.querySelector('span').textContent=register?'Создать аккаунт':'Войти в терминал';}
 };
 const CRYPTEX_NATIVE_REDIRECT='com.cryptexai.app://login-callback';
 let nativeAuthCallbackBusy=false;
@@ -1095,13 +1102,16 @@ $('#googleAuth').onclick=async()=>{
 };
 async function showApp(){
  if(!user)return;
- $('#auth').classList.add('hidden');$('#app').classList.remove('hidden');
+ const authScreen=$('#auth'),appScreen=$('#app');
+ authScreen.classList.add('hidden');authScreen.setAttribute('aria-hidden','true');
+ appScreen.classList.remove('hidden');appScreen.removeAttribute('aria-hidden');
+ setAuthError('');
  $('#userLabel').textContent=user.name;$('#avatar').textContent=(user.name||'T')[0].toUpperCase();
  render();let splash=$('#launchSplash');if(splash){splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},2480)}
 }
 async function logout(){
  await supabaseClient.auth.signOut();user=null;
- $('#app').classList.add('hidden');$('#auth').classList.remove('hidden');playAuthEntrance();
+ $('#app').classList.add('hidden');$('#app').setAttribute('aria-hidden','true');$('#auth').classList.remove('hidden');$('#auth').removeAttribute('aria-hidden');setAuthError('');playAuthEntrance();
 }
 $('#logout').onclick=logout;
 (async()=>{
