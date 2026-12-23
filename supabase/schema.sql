@@ -594,3 +594,15 @@ create index if not exists support_messages_sender_id_idx on public.support_mess
 create index if not exists support_messages_ticket_id_idx on public.support_messages(ticket_id);
 create index if not exists support_tickets_user_id_idx on public.support_tickets(user_id);
 create index if not exists user_roles_granted_by_idx on public.user_roles(granted_by);
+
+
+-- ===== Integrated V10 schema component: 202612230008_v10_explicit_ai_quota_deny_policy.sql =====
+-- AI quota rows are modified only by the authenticated SECURITY DEFINER quota RPC.
+-- Explicitly deny direct API access to the underlying usage table.
+drop policy if exists "deny direct access to AI quota" on public.ai_analyst_usage;
+create policy "deny direct access to AI quota"
+on public.ai_analyst_usage
+for all
+to anon, authenticated
+using (false)
+with check (false);
