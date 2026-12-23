@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080914"><title>CRYPTEX AI</title>
 <script defer src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
@@ -849,6 +849,78 @@ button{border-radius:13px;background:linear-gradient(145deg,#1b2c31,#132126);bor
 
 .v10-alert-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.v10-alert-form label{display:grid;gap:7px;color:#91a79b;font-size:10px}.v10-alert-form input,.v10-alert-form select{min-width:0;width:100%;padding:11px;border:1px solid #304a42;border-radius:11px;background:#0b1518;color:#eff8f2}.v10-alert-form button{grid-column:1/-1}.v10-alert-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff0d}.v10-alert-row:last-child{border-bottom:0}.v10-alert-row>span:first-child{display:grid;gap:4px}.v10-alert-row small{color:#8fa79a;font-size:10px}.v10-alert-row button{font-size:10px;padding:7px 10px}.v10-notification{width:100%;display:flex;align-items:flex-start;gap:10px;padding:13px 3px;text-align:left;background:transparent;border:0;border-bottom:1px solid #ffffff0d;border-radius:0}.v10-notification-dot{width:7px;height:7px;flex:0 0 7px;margin-top:5px;border-radius:50%;background:#4bdba8}.v10-notification.read .v10-notification-dot{background:#52665e}.v10-notification>span:nth-child(2){display:grid;gap:5px;flex:1;min-width:0}.v10-notification b{font-size:11px}.v10-notification small{color:#9aada4;font-size:10px;line-height:1.5}.v10-notification time{color:#71877d;font-size:9px}.v10-notification>i{font-style:normal;color:#789487;font-size:19px}
 @media(max-width:700px){.v10-alert-form{grid-template-columns:1fr}.v10-alert-form button{grid-column:auto}}
+
+/* AUTH V10 — exact viewport, no browser bounce; keyboard/small-screen scrolling stays inside auth */
+html,body{
+ width:100%;height:100%;min-height:100%;
+ margin:0;padding:0;
+ background:#080d17!important;
+ overscroll-behavior:none;
+}
+body{overflow:hidden!important}
+#auth{
+ position:fixed!important;
+ inset:0!important;
+ width:100%!important;
+ height:100vh!important;
+ height:100dvh!important;
+ min-height:0!important;
+ max-height:100dvh!important;
+ margin:0!important;
+ padding: max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))!important;
+ box-sizing:border-box!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ overflow:hidden!important;
+ overscroll-behavior:none!important;
+ background:#080d17!important;
+ isolation:isolate;
+}
+#auth:before,#auth:after{pointer-events:none!important}
+#auth .auth-shell{
+ flex:0 0 auto!important;
+ width:min(460px,100%)!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ min-width:0!important;
+ margin:0 auto!important;
+ padding:0!important;
+ box-sizing:border-box!important;
+}
+#auth .auth-brandline{margin:0 auto 18px!important}
+#auth .auth-card{max-width:100%!important;box-sizing:border-box!important}
+#auth .auth-foot{margin-top:12px!important}
+@media(max-height:760px){
+ #auth{padding-top:max(10px,env(safe-area-inset-top))!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+ #auth .auth-brandline{margin-bottom:12px!important}
+ #auth .auth-logo{width:44px!important;height:44px!important;border-radius:14px!important;font-size:21px!important}
+ #auth .auth-card{padding:18px 18px 16px!important;border-radius:18px!important}
+ #auth .auth-kicker{margin-bottom:10px!important}
+ #auth .auth-card h1{font-size:23px!important}
+ #auth .auth-card p{margin-bottom:12px!important;font-size:12px!important}
+ #auth .auth-card .field{margin:10px 0!important;gap:6px!important}
+ #auth .auth-card .field input{height:43px!important}
+ #auth .auth-card .primary{height:46px!important;margin-top:12px!important}
+ #auth .auth-card .tiny{margin-top:11px!important}
+ #auth .auth-foot{margin-top:8px!important}
+}
+@media(max-height:650px){
+ #auth{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch}
+ #auth .auth-shell{margin:0 auto!important;padding:8px 0 14px!important}
+ #auth .auth-foot{margin-bottom:4px!important}
+}
+#auth.auth-keyboard-open{
+ display:block!important;
+ overflow-y:auto!important;
+ overflow-x:hidden!important;
+ overscroll-behavior-y:contain!important;
+ -webkit-overflow-scrolling:touch;
+}
+#auth.auth-keyboard-open .auth-shell{margin:0 auto!important;padding-top:12px!important;padding-bottom:16px!important}
+#auth.auth-keyboard-open .auth-foot{margin-bottom:8px!important}
+html,body,#auth{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,#auth::-webkit-scrollbar{display:none}
 </style></head>
 <body>
 <section id="auth">
@@ -1845,4 +1917,32 @@ if(user)showApp();else{
  }else playAuthEntrance();
 }
 
-</script></body></html>
+</script>
+<script>
+(function(){
+ const auth=document.getElementById('auth');
+ if(!auth)return;
+ const viewport=window.visualViewport;
+ let resizeFrame=0;
+ function syncAuthViewport(){
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame=requestAnimationFrame(function(){
+   const vv=window.visualViewport;
+   const keyboardOpen=!!(vv && window.innerHeight-vv.height>140);
+   auth.classList.toggle('auth-keyboard-open',keyboardOpen);
+   if(keyboardOpen){
+    const active=document.activeElement;
+    if(active && auth.contains(active) && active.scrollIntoView){
+     active.scrollIntoView({block:'nearest',behavior:'smooth'});
+    }
+   }
+  });
+ }
+ if(viewport)viewport.addEventListener('resize',syncAuthViewport,{passive:true});
+ window.addEventListener('resize',syncAuthViewport,{passive:true});
+ auth.addEventListener('focusin',syncAuthViewport);
+ auth.addEventListener('focusout',function(){setTimeout(syncAuthViewport,180)});
+ syncAuthViewport();
+})();
+</script>
+</body></html>
