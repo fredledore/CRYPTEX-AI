@@ -1138,7 +1138,7 @@ function syncAuthenticatedSession(authUser){
 if(supabaseClient)supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'&&session?.user){setTimeout(showPasswordRecovery,0);return}
  if(session?.user){setTimeout(()=>syncAuthenticatedSession(session.user),0);return}
- if(event==='INITIAL_SESSION'||event==='SIGNED_OUT'||event==='USER_DELETED')setTimeout(showSignedOut,0);
+ setTimeout(showSignedOut,0);
 });
  candleSeries=chartInstance.addCandlestickSeries({upColor:'#42d6a0',downColor:'#f06479',borderUpColor:'#42d6a0',borderDownColor:'#f06479',wickUpColor:'#42d6a0',wickDownColor:'#f06479',borderVisible:false,wickVisible:true,priceLineVisible:true,lastValueVisible:true,priceLineColor:'#5be2b2'});
  volumeSeries=chartInstance.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',priceLineVisible:false,lastValueVisible:false,scaleMargins:{top:.84,bottom:0}});
