@@ -5,6 +5,25 @@
 **Scope:** source-level review of `mobile/www/index.html`, Capacitor configuration, Android build workflow and Supabase schema.  
 **Audit status:** NOT READY FOR PUBLIC RELEASE. This is not a device QA run, penetration test, legal opinion, or RuStore approval.
 
+## Live remediation update — 2026-12-23
+
+The following changes have since been applied to the connected production Supabase project and committed to `v10/modern-glass`:
+
+- Applied the support RPC hardening and participant/staff read policies. Direct client inserts to support tickets/messages remain revoked.
+- Created `public.user_watchlist_items` and `public.replace_user_watchlist(text[])`; verified both exist. Recent logs include successful HTTP 200 requests to the Watchlist endpoint after the migration.
+- Hardened `has_role` and `is_staff`: anonymous execution is revoked and role checks are scoped to `auth.uid()`, ignoring caller-supplied user IDs.
+- Restricted notification UPDATE privileges to the `read_at` column; verified authenticated users cannot update `title`.
+- Revoked direct API execution of the trigger-only `handle_new_user()` function.
+- Optimized RLS policy expressions and removed duplicate support SELECT policies.
+- Added indexes covering six previously unindexed foreign keys.
+- Deployed `delete-account` with JWT verification enabled.
+- Redeployed `ai-analyst` with JWT verification enabled; its handler also validates the authenticated user and enforces the daily quota.
+- Updated this file's companion `supabase/schema.sql` so fresh installs include the V10 support, notification, Watchlist, security and performance components.
+
+**Still not verified:** account deletion end-to-end (including the server-side service-role secret and cascade behavior), AI provider response (including `OPENAI_API_KEY` configuration), support messaging with real user/staff accounts, and Android runtime behavior on a physical device. These must not be described as passed tests.
+
+**Remaining external release blockers:** final Russian legal documents and operator details, leaked-password protection in Supabase Auth (the connected tools do not expose this setting), protected Android release signing credentials/AAB pipeline, and physical-device QA. Debug APK compilation is not a signed production release.
+
 ## Verified in source
 
 - Android wrapper uses Capacitor 7 and application ID `com.cryptexai.app`.
