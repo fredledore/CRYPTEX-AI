@@ -3,12 +3,16 @@ on:
   push:
     branches:
       - v9/release-audit-fixes
+      - v10/modern-glass
     paths:
       - 'mobile/www/index.html'
       - 'mobile/package.json'
-      - 'supabase/functions/ai-analyst/**'
+      - 'mobile/capacitor.config.ts'
+      - 'mobile/www/v10-visual-fixes.css'
+      - 'supabase/functions/**'
       - 'supabase/migrations/**'
       - '.github/workflows/validate-source.yml'
+      - '.github/workflows/android-test-apk.yml'
   workflow_dispatch:
 permissions:
   contents: read
