@@ -1135,11 +1135,29 @@ function syncAuthenticatedSession(authUser){
   finally{if(version===authStateVersion)authProfileSyncPromise=null}
  })();
 }
-if(supabaseClient)supabaseClient.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY'&&session?.user){setTimeout(showPasswordRecovery,0);return}
- if(session?.user){setTimeout(()=>syncAuthenticatedSession(session.user),0);return}
- setTimeout(showSignedOut,0);
-});
+let homeSlideTimer=null;
+let chartInstance=null,candleSeries=null,volumeSeries=null,chartSocket=null,chartLoadToken=0;
+let liveTrades=[],bookBids=new Map(),bookAsks=new Map(),bookUpdateAt=0;
+let chartSymbol='BTCUSDT',chartInterval='60',chartData=[],drawLayer=null,drawCtx=null,activeDraw=null,lastTradePrice=null,lastTradeAt=0,lastTradeReceivedAt=0,lastTradeExchangeAt=0,last24hChange=null,reconnectTimer=null,reconnectAttempts=0,quoteWatchTimer=null,candleHistoryLoaded=true,pendingLiveKlines=[];
+const intervalMap={'1m':'1','5m':'5','15m':'15','30m':'30','1H':'60','4H':'240','1D':'D','1W':'W'};
+function currentInterval(){return intervalMap[range]||'60'}
+function chartStatus(t){let el=$('#chartStatus');if(el)el.textContent=t}
+function closeChartSocket(){if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}if(quoteWatchTimer){clearTimeout(quoteWatchTimer);quoteWatchTimer=null}if(window.cryptexPingTimer){clearInterval(window.cryptexPingTimer);window.cryptexPingTimer=null}if(chartSocket){let old=chartSocket;chartSocket=null;old.onclose=null;try{old.close()}catch{}}}
+function initChart(){
+ const host=$('#chart');if(!host)return;
+ chartSymbol=$('#chartSymbol')?.value||chartSymbol;
+ if(!window.LightweightCharts){chartStatus('Не загрузилась библиотека графика. Проверь интернет и обнови страницу.');return}
+ if(chartInstance){try{chartInstance.remove()}catch{}chartInstance=null}
+ chartInstance=LightweightCharts.createChart(host,{
+  width:host.clientWidth,height:host.clientHeight,
+  layout:{background:{color:'#0a1219'},textColor:'#789092',fontFamily:'Inter,system-ui,Arial',fontSize:11},
+  grid:{vertLines:{color:'#17272c'},horzLines:{color:'#17272c'}},
+  rightPriceScale:{borderColor:'#20383b',scaleMargins:{top:.08,bottom:.2}},timeScale:{borderColor:'#20383b',timeVisible:true,secondsVisible:false},
+  localization:{locale:'ru-RU'},
+  crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+  handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
+  handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
+ });
  candleSeries=chartInstance.addCandlestickSeries({upColor:'#42d6a0',downColor:'#f06479',borderUpColor:'#42d6a0',borderDownColor:'#f06479',wickUpColor:'#42d6a0',wickDownColor:'#f06479',borderVisible:false,wickVisible:true,priceLineVisible:true,lastValueVisible:true,priceLineColor:'#5be2b2'});
  volumeSeries=chartInstance.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',priceLineVisible:false,lastValueVisible:false,scaleMargins:{top:.84,bottom:0}});
  chartInstance.priceScale('').applyOptions({scaleMargins:{top:.82,bottom:0}});
@@ -1149,6 +1167,11 @@ if(supabaseClient)supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(window.ResizeObserver){new ResizeObserver(resize).observe(host)}else window.addEventListener('resize',resize);
  drawLayer.onpointerdown=drawPointerDown;drawLayer.onpointermove=drawPointerMove;drawLayer.onpointerup=drawPointerUp;
 }
+if(supabaseClient)supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'&&session?.user){setTimeout(showPasswordRecovery,0);return}
+ if(session?.user){setTimeout(()=>syncAuthenticatedSession(session.user),0);return}
+ setTimeout(showSignedOut,0);
+});
 function resizeDrawLayer(){if(!drawLayer)return;let r=drawLayer.getBoundingClientRect(),d=devicePixelRatio||1;drawLayer.width=Math.max(1,Math.floor(r.width*d));drawLayer.height=Math.max(1,Math.floor(r.height*d));drawCtx.setTransform(d,0,0,d,0,0);drawLayer.style.pointerEvents=tool==='cursor'?'none':'auto';drawLayer.style.touchAction='none';drawDrawings()}
 function drawDrawings(){
  if(!drawCtx||!drawLayer)return;let w=drawLayer.clientWidth,h=drawLayer.clientHeight;drawCtx.clearRect(0,0,w,h);
