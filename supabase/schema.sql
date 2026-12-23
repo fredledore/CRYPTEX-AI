@@ -51,7 +51,7 @@ returns boolean language sql stable security definer
 set search_path = '' as $$
   select exists (
     select 1 from public.user_roles
-    where user_id = target_user and role = required_role
+    where user_id = auth.uid() and role = required_role
   );
 $$;
 
@@ -60,7 +60,7 @@ returns boolean language sql stable security definer
 set search_path = '' as $$
   select exists (
     select 1 from public.user_roles
-    where user_id = target_user and role in ('owner','admin','support')
+    where user_id = auth.uid() and role in ('owner','admin','support')
   );
 $$;
 
