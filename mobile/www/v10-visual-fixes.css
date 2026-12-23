@@ -289,3 +289,76 @@ input::placeholder,textarea::placeholder{color:#77879d!important}
  .cx-ai-entry-action{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Markets / Watchlist */
+.v10-page{max-width:1120px!important}
+.v10-page-head{margin:2px 0 16px!important;align-items:flex-end!important}
+.v10-page-head h1{font-size:24px!important;letter-spacing:-.6px!important;margin:6px 0 4px!important}
+.v10-page-head p{font-size:11px!important;color:#91a1b5!important}
+.v10-market-toolbar{margin:0 0 10px!important;gap:10px!important}
+.v10-market-search{background:#0b1421!important;border:1px solid #2a3b52!important;border-radius:9px!important;padding:11px 12px!important;color:#eef3fa!important}
+.v10-market-toolbar>span{font-size:10px!important;color:#8495aa!important;white-space:nowrap}
+.v10-watch-card{padding:10px 15px!important}
+.v10-market-row{gap:9px!important;min-height:55px!important;border-bottom:1px solid #26364b!important}
+.v10-market-open{padding:9px 0!important;gap:10px!important}
+.v10-market-open .v10-coin-icon{width:32px!important;height:32px!important;flex-basis:32px!important;border-radius:50%!important;background:#1a293c!important;color:#d9e5f2!important}
+.v10-coin-name{gap:3px!important}
+.v10-coin-name b{font-size:12px!important}
+.v10-coin-name small{font-size:9px!important;color:#8191a6!important}
+.v10-coin-value b{font-size:12px!important;font-variant-numeric:tabular-nums}
+.v10-coin-value small{font-size:10px!important;font-weight:650}
+.v10-star{width:34px!important;height:34px!important;flex-basis:34px!important;border-radius:8px!important;background:transparent!important;border:1px solid #2c3d53!important;color:#7f90a6!important;font-size:17px!important}
+.v10-star.saved{background:#292719!important;border-color:#66572d!important;color:#e4c36e!important}
+.v10-disclaimer{font-size:9px!important;line-height:1.5!important;color:#74859b!important}
+
+/* Heatmap — real relative turnover and restrained movement colors */
+.v10-heatmap-filters{margin:12px 0!important;gap:6px!important}
+.v10-heatmap-filters button{background:#101a29!important;border:1px solid #293b52!important;color:#aab8ca!important;border-radius:8px!important}
+.v10-heatmap-filters button.active{background:#17372f!important;border-color:#2b654f!important;color:#7be4bf!important}
+.v10-heatmap{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:dense;gap:6px!important}
+.v10-heat-tile{min-height:85px!important;padding:11px 10px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;border-radius:8px!important;border:1px solid #ffffff0b!important}
+.v10-heat-tile.up{background:#12352c!important;color:#b9f4dc!important}
+.v10-heat-tile.down{background:#3a202a!important;color:#ffd2d8!important}
+.v10-heat-tile b{font-size:12px!important;color:#f1f5fa!important}
+.v10-heat-tile strong{font-size:15px!important;font-variant-numeric:tabular-nums}
+.v10-heat-tile small{font-size:9px!important;color:#c0ccda!important;opacity:.8}
+.v10-heat-tile.wide{grid-column:span 2;min-height:100px!important}
+.v10-heat-tile.up strong{color:#75e3b9!important}
+.v10-heat-tile.down strong{color:#ff9aaa!important}
+
+/* Portfolio analytics — no invented exchange balance */
+.v10-portfolio-summary{display:grid!important;grid-template-columns:1fr minmax(190px,.8fr)!important;gap:18px!important;align-items:center!important;padding:19px!important;margin:0 0 13px!important;background:#101b2a!important;border:1px solid #293b52!important;border-radius:13px!important}
+.v10-portfolio-summary>div:first-child{display:grid;gap:6px}
+.v10-portfolio-summary small{font-size:10px;color:#91a1b5}
+.v10-portfolio-summary strong{font-size:clamp(28px,5vw,39px);line-height:1.15;letter-spacing:-1px;color:#f4f7fb;font-variant-numeric:tabular-nums}
+.v10-portfolio-summary span{font-size:11px;font-weight:650}
+.v10-portfolio-note{padding:11px 13px;border-left:2px solid #3b8c70;color:#8fa0b5;font-size:10px;line-height:1.55;background:#0c1623}
+.v10-portfolio-grid{display:grid!important;grid-template-columns:1.1fr .9fr!important;gap:12px!important}
+.v10-portfolio-grid>.v10-watch-card{margin:0!important;padding:15px!important}
+.v10-portfolio-grid .v10-section-head{margin-bottom:8px}
+.v10-holding{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;padding:11px 0!important;border-bottom:1px solid #26364b!important}
+.v10-holding:last-child{border-bottom:0!important}
+.v10-holding>span:nth-child(2){display:grid;gap:3px}
+.v10-holding b{font-size:12px;color:#edf2f8}
+.v10-holding small{font-size:9px;color:#8292a7}
+.v10-holding>strong{font-size:12px;color:#edf2f8;font-variant-numeric:tabular-nums}
+.v10-allocation{margin:13px 0}
+.v10-allocation>div{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:7px}
+.v10-allocation>div b{color:#eaf0f7}
+.v10-allocation>div span{color:#a7b6c8;font-variant-numeric:tabular-nums}
+.v10-allocation>i{height:5px;display:block;background:#26364b;border-radius:10px;overflow:hidden}
+.v10-allocation>i em{height:100%;display:block;background:#39bd91;border-radius:10px}
+.v10-empty{padding:14px 0;color:#8495aa!important;font-size:11px;line-height:1.55}
+@media(max-width:700px){
+ .v10-page-head{align-items:flex-start!important}
+ .v10-page-head h1{font-size:21px!important}
+ .v10-market-toolbar{align-items:center}
+ .v10-watch-card{padding:8px 11px!important}
+ .v10-heatmap{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+ .v10-heat-tile{min-height:76px!important;padding:8px!important}
+ .v10-heat-tile.wide{min-height:90px!important}
+ .v10-portfolio-summary{grid-template-columns:1fr!important;gap:12px!important;padding:15px!important}
+ .v10-portfolio-grid{grid-template-columns:1fr!important}
+ .v10-portfolio-grid>.v10-watch-card{padding:13px!important}
+}
+@media(max-width:380px){.v10-heatmap{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
