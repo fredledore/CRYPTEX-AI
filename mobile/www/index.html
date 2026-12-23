@@ -1022,12 +1022,10 @@ $('#authSubmit').onclick=async()=>{
   if(register){
    const {data,error}=await supabaseClient.auth.signUp({email:e,password:p,options:{data:{name:n},emailRedirectTo:location.href}});
    if(error)throw error;
-   
-   else toast('Аккаунт создан. Подтверди email по ссылке из письма, затем войди.');
+   if(!data.session)toast('Аккаунт создан. Подтверди email по ссылке из письма, затем войди.');
   }else{
-   const {data,error}=await supabaseClient.auth.signInWithPassword({email:e,password:p});
+   const {error}=await supabaseClient.auth.signInWithPassword({email:e,password:p});
    if(error)throw error;
-   
   }
  }catch(err){
    console.error('Email authentication:',err);
@@ -1066,14 +1064,12 @@ async function handleNativeAuthUrl(callbackUrl){
   if(code){
    const {data,error}=await supabaseClient.auth.exchangeCodeForSession(callbackUrl);
    if(error)throw error;
-   if(data.user)
   }else{
    const hash=new URLSearchParams((parsed.hash||'').replace(/^#/,''));
    const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token');
    if(access_token&&refresh_token){
     const {data,error}=await supabaseClient.auth.setSession({access_token,refresh_token});
     if(error)throw error;
-    if(data.user)
    }else if(parsed.searchParams.get('error_description')){
     toast(parsed.searchParams.get('error_description'));
    }
