@@ -2158,6 +2158,7 @@ render=function(){
   if(!user)return;
   const host=document.getElementById('main');
   if(host)host.innerHTML=page==='home'?cxExchangeHome():cxExchangeMarkets();
+  wire();
   document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===page));
   if(page==='markets'&&!assets.length)loadRealMarkets();
   return;
