@@ -4,6 +4,8 @@ on:
     branches:
       - v9/release-audit-fixes
       - v10/modern-glass
+      - v10/audit-fixes-dec24
+      - main
     paths:
       - 'mobile/www/index.html'
       - 'mobile/package.json'
@@ -36,6 +38,23 @@ jobs:
           Path('/tmp/cryptex-inline.js').write_text('\n'.join(scripts), encoding='utf-8')
           PY
           node --check /tmp/cryptex-inline.js
+      - name: Validate V10 audit regressions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path('mobile/www/index.html').read_text(encoding='utf-8')
+          css = Path('mobile/www/v10-visual-fixes.css').read_text(encoding='utf-8')
+          checks = {
+              'coin image helper': 'assets.coincap.io/assets/icons/' in html and 'function v9CoinMark' in html,
+              'one-shot splash': 'v10SplashPlayed' in html,
+              'mobile overflow safeguards': 'overflow-x:clip' in css,
+              'market uses shared coin mark': html.count("v9CoinMark(a[0])") >= 3,
+          }
+          for label, ok in checks.items():
+              print(('PASS' if ok else 'FAIL') + ': ' + label)
+          if not all(checks.values()):
+              raise SystemExit('V10 audit regression check failed')
+          PY
       - name: Validate JSON manifests
         run: |
           node -e "JSON.parse(require('fs').readFileSync('mobile/package.json','utf8'))"
