@@ -1097,6 +1097,7 @@ $('#googleAuth').onclick=async()=>{
   }
  }catch(err){console.error('Google sign-in:',err);toast(err.message||'Не удалось начать вход через Google');}
 };
+let v10SplashPlayed=false;
 async function showApp(){
  if(!user)return;
  const authScreen=$('#auth'),appScreen=$('#app');
@@ -1104,7 +1105,7 @@ async function showApp(){
  appScreen.classList.remove('hidden');appScreen.removeAttribute('aria-hidden');
  setAuthError('');
  $('#userLabel').textContent=user.name;$('#avatar').textContent=(user.name||'T')[0].toUpperCase();
- render();let splash=$('#launchSplash');if(splash){splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},2480)}
+ render();let splash=$('#launchSplash');if(splash&&!v10SplashPlayed){v10SplashPlayed=true;splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},2480)}
 }
 async function logout(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){console.error('Sign out:',error);toast('Не удалось выйти из аккаунта.')}}
 $('#logout').onclick=logout;
@@ -1684,7 +1685,15 @@ function v9Ready() { return Array.isArray(marketCache) && marketCache.length > 0
 function v9BySymbol(symbol) { return assets.find(function (a) { return a[0] === symbol; }); }
 function v9Go(target) { if (typeof v8Go === 'function') v8Go(target); else { page = target; render(); } }
 function v9OpenSymbol(symbol) { if (!symbol) return; chartSymbol = String(symbol).toUpperCase().replace(/USDT$/, '') + 'USDT'; page = 'terminal'; render(); }
-function v9CoinMark(symbol) { return '<span class="v9-coin-mark">' + v9Safe(String(symbol || '').slice(0, 4)) + '</span>'; }
+function v9CoinMark(symbol) {
+  const safe = String(symbol || '').trim().toUpperCase();
+  const fallback = v9Safe(safe.slice(0, 4) || '?');
+  const slug = safe.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const src = slug ? 'https://assets.coincap.io/assets/icons/' + encodeURIComponent(slug) + '@2x.png' : '';
+  return '<span class="v9-coin-mark" aria-label="' + v9Safe(safe) + '">' +
+    (src ? '<img loading="lazy" decoding="async" alt="" src="' + src + '" onerror="this.hidden=true">' : '') +
+    '<span aria-hidden="true">' + fallback + '</span></span>';
+}
 function v9MoverRow(a, compact) {
   return '<button class="v9-mover" onclick="v9OpenSymbol(\'' + v9Safe(a[0]) + '\')"><span class="v9-mover-name">' +
     v9CoinMark(a[0]) + '<span><b>' + v9Safe(a[0]) + '</b><small>' + v9Safe(a[1]) + '</small></span></span>' +
@@ -1730,7 +1739,7 @@ homePage = function () {
  const watched=Array.isArray(watch)?watch.map(v9BySymbol).filter(Boolean):[];
  const gainers=valid.slice().sort((a,b)=>Number(b[3])-Number(a[3])).slice(0,3);
  const losers=valid.slice().sort((a,b)=>Number(a[3])-Number(b[3])).slice(0,3);
- const row=a=>'<button class="cx-terminal-row" onclick="v9OpenSymbol(\''+v9Safe(a[0])+'\')"><span class="cx-terminal-asset"><span class="cx-terminal-symbol">'+v9Safe(a[0].slice(0,1))+'</span><span><b>'+v9Safe(a[0])+'</b><small>'+v9Safe(a[1]||a[0])+' · USDT</small></span></span><span class="cx-terminal-price"><b>'+money(a[2])+'</b><small class="'+v9PriceClass(a[3])+'">'+v9Pct(a[3])+'</small></span></button>';
+ const row=a=>'<button class="cx-terminal-row" onclick="v9OpenSymbol(\''+v9Safe(a[0])+'\')"><span class="cx-terminal-asset">'+v9CoinMark(a[0])+'<span><b>'+v9Safe(a[0])+'</b><small>'+v9Safe(a[1]||a[0])+' · USDT</small></span></span><span class="cx-terminal-price"><b>'+money(a[2])+'</b><small class="'+v9PriceClass(a[3])+'">'+v9Pct(a[3])+'</small></span></button>';
  const metric=(label,value,sub,cls)=>'<div class="cx-market-metric"><span>'+label+'</span><b class="'+(cls||'')+'">'+value+'</b><small>'+sub+'</small></div>';
  return '<div class="cx-terminal-home">'+
  '<header class="cx-terminal-heading"><div><span class="cx-terminal-kicker">CRYPTEX AI / MARKET INTELLIGENCE</span><h1>Обзор рынка</h1><p>Ключевые данные Bybit Spot в одном рабочем пространстве.</p></div><span class="cx-data-status"><i></i> BYBIT LIVE</span></header>'+
@@ -1798,11 +1807,11 @@ function v10MarketRows(query){
  const q=String(query||'').trim().toLowerCase();
  const arr=(page==='watchlist'?assets.filter(a=>watch.includes(a[0])):assets).filter(a=>(a[0]+' '+a[1]).toLowerCase().includes(q));
  const host=document.getElementById('v10MarketRows');if(!host)return;
- host.innerHTML=arr.length?arr.slice(0,120).map(a=>'<div class="v10-market-row"><button class="v10-market-open" onclick="v9OpenSymbol(\''+v9Safe(a[0])+'\')"><span class="v10-coin-icon">'+v9Safe(a[0].slice(0,1))+'</span><span class="v10-coin-name"><b>'+v9Safe(a[0])+'</b><small>'+v9Safe(a[1])+' · USDT</small></span><span class="v10-coin-value"><b>'+money(a[2])+'</b><small class="'+v9PriceClass(a[3])+'">'+v9Pct(a[3])+'</small></span></button><button class="v10-star '+(watch.includes(a[0])?'saved':'')+'" aria-label="'+(watch.includes(a[0])?'Убрать из избранного':'Добавить в избранное')+'" onclick="v10ToggleWatch(\''+v9Safe(a[0])+'\')">'+(watch.includes(a[0])?'★':'☆')+'</button></div>').join(''):'<div class="v10-empty">Ничего не найдено. Проверь запрос или дождись загрузки котировок.</div>';
+ host.innerHTML=arr.length?arr.slice(0,120).map(a=>'<div class="v10-market-row"><button class="v10-market-open" onclick="v9OpenSymbol(\''+v9Safe(a[0])+'\')">'+v9CoinMark(a[0])+'<span class="v10-coin-name"><b>'+v9Safe(a[0])+'</b><small>'+v9Safe(a[1])+' · USDT</small></span><span class="v10-coin-value"><b>'+money(a[2])+'</b><small class="'+v9PriceClass(a[3])+'">'+v9Pct(a[3])+'</small></span></button><button class="v10-star '+(watch.includes(a[0])?'saved':'')+'" aria-label="'+(watch.includes(a[0])?'Убрать из избранного':'Добавить в избранное')+'" onclick="v10ToggleWatch(\''+v9Safe(a[0])+'\')">'+(watch.includes(a[0])?'★':'☆')+'</button></div>').join(''):'<div class="v10-empty">Ничего не найдено. Проверь запрос или дождись загрузки котировок.</div>';
 }
 marketPage=function(){
  const isWatch=page==='watchlist';
- return '<div class="v10-page"><header class="v10-page-head"><div><span class="v10-eyebrow">BYBIT SPOT · LIVE MARKET DATA</span><h1>'+(isWatch?'Персональный Watchlist':'Рынки')+'</h1><p>'+(isWatch?'Твои сохранённые торговые пары.':'Поиск, наблюдение и переход к графику.')+'</p></div><button class="v10-quiet" onclick="loadRealMarkets()">↻ Обновить</button></header><div class="v10-market-toolbar"><input id="v10MarketSearch" class="v10-market-search" placeholder="Поиск монеты или тикера…" oninput="v10MarketRows(this.value)"><span>'+ (isWatch?watch.length:assets.length)+' активов</span></div><section class="v10-watch-card"><div id="v10MarketRows">'+(isWatch?assets.filter(a=>watch.includes(a[0])):assets).slice(0,120).map(a=>'<div class="v10-market-row"><button class="v10-market-open" onclick="v9OpenSymbol(\''+v9Safe(a[0])+'\')"><span class="v10-coin-icon">'+v9Safe(a[0].slice(0,1))+'</span><span class="v10-coin-name"><b>'+v9Safe(a[0])+'</b><small>'+v9Safe(a[1])+' · USDT</small></span><span class="v10-coin-value"><b>'+money(a[2])+'</b><small class="'+v9PriceClass(a[3])+'">'+v9Pct(a[3])+'</small></span></button><button class="v10-star '+(watch.includes(a[0])?'saved':'')+'" onclick="v10ToggleWatch(\''+v9Safe(a[0])+'\')" aria-label="Избранное">'+(watch.includes(a[0])?'★':'☆')+'</button></div>').join('')+'</div></section><p class="v10-disclaimer">Котировки и суточные изменения поступают из Bybit Spot. Добавление в Watchlist не означает покупку актива.</p></div>';
+ return '<div class="v10-page"><header class="v10-page-head"><div><span class="v10-eyebrow">BYBIT SPOT · LIVE MARKET DATA</span><h1>'+(isWatch?'Персональный Watchlist':'Рынки')+'</h1><p>'+(isWatch?'Твои сохранённые торговые пары.':'Поиск, наблюдение и переход к графику.')+'</p></div><button class="v10-quiet" onclick="loadRealMarkets()">↻ Обновить</button></header><div class="v10-market-toolbar"><input id="v10MarketSearch" class="v10-market-search" placeholder="Поиск монеты или тикера…" oninput="v10MarketRows(this.value)"><span>'+ (isWatch?watch.length:assets.length)+' активов</span></div><section class="v10-watch-card"><div id="v10MarketRows">'+(isWatch?assets.filter(a=>watch.includes(a[0])):assets).slice(0,120).map(a=>'<div class="v10-market-row"><button class="v10-market-open" onclick="v9OpenSymbol(\''+v9Safe(a[0])+'\')">'+v9CoinMark(a[0])+'<span class="v10-coin-name"><b>'+v9Safe(a[0])+'</b><small>'+v9Safe(a[1])+' · USDT</small></span><span class="v10-coin-value"><b>'+money(a[2])+'</b><small class="'+v9PriceClass(a[3])+'">'+v9Pct(a[3])+'</small></span></button><button class="v10-star '+(watch.includes(a[0])?'saved':'')+'" onclick="v10ToggleWatch(\''+v9Safe(a[0])+'\')" aria-label="Избранное">'+(watch.includes(a[0])?'★':'☆')+'</button></div>').join('')+'</div></section><p class="v10-disclaimer">Котировки и суточные изменения поступают из Bybit Spot. Добавление в Watchlist не означает покупку актива.</p></div>';
 };
 function v10HeatmapFilter(filter){try{localStorage.setItem('cryptex_heatmap_filter',filter)}catch(e){}render()}
 heatmapPage=function(){

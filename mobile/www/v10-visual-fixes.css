@@ -494,3 +494,13 @@ table{
   }
   .cx-market-metric b{font-size:clamp(14px,4vw,19px)!important}
 }
+
+
+/* V10 audit fixes — coin logos, graceful fallback and compact mobile safety. */
+.v9-coin-mark{position:relative;overflow:hidden;isolation:isolate}
+.v9-coin-mark>span{position:relative;z-index:0;display:grid;place-items:center;width:100%;height:100%;font-size:10px;font-weight:850;letter-spacing:-.3px}
+.v9-coin-mark>img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#eef3f0}
+.v10-market-row .v9-coin-mark{width:33px;height:33px;flex:0 0 33px;border-radius:50%;background:#1a4935;color:#a5efc8}
+.cx-terminal-asset .v9-coin-mark{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#1a2a3d;color:#d6e3f2}
+.v9-chart-coin .v9-coin-mark{width:40px;height:40px;flex:0 0 40px;border-radius:12px}
+@media(max-width:700px){html,body,#app{max-width:100%;overflow-x:clip}.layout,.main,.v10-page,.cx-terminal-home{min-width:0;max-width:100%}.v10-market-row,.v10-market-open,.cx-terminal-row{min-width:0}.v10-coin-name,.v10-coin-value{min-width:0}.v10-coin-name b,.v10-coin-name small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
