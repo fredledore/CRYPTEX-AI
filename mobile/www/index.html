@@ -2015,7 +2015,7 @@ showApp=function(){
  if(app){app.classList.remove('hidden');app.removeAttribute('aria-hidden')}
  document.getElementById('v8Bottom')?.classList.add('visible');
  document.querySelectorAll('#v8Bottom [data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page==='home'));
- if(!window.cxAuthLandingDone){window.cxAuthLandingDone=true;setTimeout(()=>{if(user?.id)cxShowAcademyWelcome()},450)}
+ if(window.cxAuthLandingUserId!==user.id){window.cxAuthLandingUserId=user.id;setTimeout(()=>{if(user?.id)cxShowAcademyWelcome()},450)}
 };
 
 /* CRYPTEX AI — exchange-inspired mobile home and markets */
