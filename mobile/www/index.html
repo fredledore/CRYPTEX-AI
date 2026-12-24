@@ -1653,7 +1653,63 @@ function openLesson(i){
 function closeV8Lesson(){let m=$('#modal');m.classList.add('hidden');$('#modalContent').className='modal-card';}
 
 const v8OldHome=homePage;homePage=function(){return v8PremiumHomePage()};
-const v8OldRender=render;render=function(){if(!user)return;let m=$('#main');if(page==='more')m.innerHTML=morePage();else if(page==='radar')m.innerHTML=marketRadarPage();else if(page==='futures')m.innerHTML='';else if(page==='whales')m.innerHTML=whalePage();else if(page==='academy')m.innerHTML=academyPage();else if(page==='profile')m.innerHTML=profilePage();else if(page==='referral')m.innerHTML=referralPage();else if(page==='support'){m.innerHTML=supportPage();loadV8Support()}else if(page==='legal')m.innerHTML=legalPage();else if(page==='admin')m.innerHTML=adminPage();else if(page==='news')m.innerHTML=newsV8Page();else v8OldRender();if(page==='futures'){m.innerHTML='';futuresPage().then(h=>{if(page==='futures'&&$('#main')){$('#main').innerHTML=h}})}document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===(['more','ai','radar','whales','academy','referral','support','profile','legal','admin','news','futures','backtest','screener','heatmap','simulator','signals','settings'].includes(page)?'more':page)));if(page==='home')startV8HeroAuto();};
+
+function aiPage(){
+ const options=assets.map(a=>'<option value="'+v9Safe(a[0])+'">'+v9Safe(a[0])+' / USDT</option>').join('');
+ return '<div class="v10-page ai-analyst-page">'+
+  '<header class="v10-page-head"><div><span class="v10-eyebrow">CRYPTEX AI · MARKET INTELLIGENCE</span><h1>AI Analyst</h1><p>Анализ на основе актуального снимка рынка Bybit Spot.</p></div><span class="v10-live">SERVER AI</span></header>'+
+  '<section class="v10-ai-hero"><div class="v10-ai-mark">✦</div><div><span class="v10-eyebrow">ДВА ИНСТРУМЕНТА АНАЛИЗА</span><h2>Рыночные данные → понятные сценарии</h2><p>AI получает данные из приложения и отделяет наблюдаемые факты от гипотез.</p></div></section>'+
+  '<div class="v10-ai-grid">'+
+   '<article class="v10-ai-card"><div class="v10-ai-icon">◈</div><h3>Сценарии рынка</h3><p>Бычий, базовый и медвежий сценарии по доступным данным рынка, с условиями подтверждения и отмены.</p><button id="v10AiScenarioButton" class="v10-primary" onclick="runV10AI(\'scenarios\')">Сформировать сценарии</button></article>'+
+   '<article class="v10-ai-card"><div class="v10-ai-icon">◎</div><h3>Анализ монеты</h3><p>Разбор выбранного актива, динамики за 24 часа и доступных рыночных показателей.</p><label class="v10-select-label" for="v10AiCoin">ВЫБЕРИ МОНЕТУ</label><select id="v10AiCoin" class="v10-select">'+options+'</select><button id="v10AiCoinButton" class="v10-primary" onclick="runV10AI(\'coin\')">Анализировать монету</button></article>'+
+  '</div>'+
+  '<div id="v10AiStatus" class="v10-status" role="status" aria-live="polite">AI использует серверный запрос. Дневной лимит — до 20 обращений.</div>'+
+  '<section class="v10-watch-card v10-ai-results"><div class="v10-section-head"><h3>Результат анализа</h3><span class="v10-eyebrow">AI RESPONSE</span></div><div id="v10AiResult" class="v10-ai-answer">Выбери один из двух инструментов, чтобы начать анализ.</div></section>'+
+  '<section class="v10-watch-card v10-ai-results"><div class="v10-section-head"><h3>Последние анализы</h3></div><div id="v10AiHistory" class="v10-ai-history">История появится после первого запроса.</div></section>'+
+  '<p class="v10-disclaimer">Аналитические сценарии не являются гарантированным прогнозом или персональной инвестиционной рекомендацией. Котировки могут изменяться.</p>'+
+ '</div>';
+}
+function renderV10AIHistory(){
+ const host=document.getElementById('v10AiHistory');if(!host)return;
+ const items=v8Get('aiHistory',[]).slice(0,5);
+ host.textContent=items.length?items.map(x=>new Date(x.createdAt).toLocaleString('ru-RU')+' · '+x.title+'\n'+x.answer).join('\n\n'):'История появится после первого запроса.';
+}
+async function runV10AI(kind){
+ const isCoin=kind==='coin';
+ const button=document.getElementById(isCoin?'v10AiCoinButton':'v10AiScenarioButton');
+ const status=document.getElementById('v10AiStatus'),result=document.getElementById('v10AiResult');
+ if(!supabaseClient||!user){if(status)status.textContent='Войди в аккаунт, чтобы использовать AI Analyst.';return}
+ const selected=document.getElementById('v10AiCoin')?.value||'BTC';
+ const asset=isCoin?assets.find(a=>a[0]===selected):null;
+ if(isCoin&&!asset){if(status)status.textContent='Данные выбранной монеты ещё загружаются. Обнови рынки и попробуй снова.';return}
+ const marketAssets=(isCoin?[asset]:assets.slice(0,40)).filter(Boolean).map(a=>({symbol:a[0]+'USDT',name:a[1],lastPrice:Number(a[2]),change24hPct:Number(a[3]),turnover24h:Number(a[4]||0)}));
+ const market={source:'Bybit Spot',capturedAt:new Date().toISOString(),selectedSymbol:isCoin?asset[0]+'USDT':null,assets:marketAssets};
+ const question=isCoin
+  ?'Сделай структурированный анализ монеты '+asset[0]+'/USDT по переданному снимку Bybit Spot. Укажи факты, краткосрочный контекст, бычий/базовый/медвежий сценарии, условия подтверждения и отмены, а также риски. Не выдумывай индикаторы и уровни, которых нет в данных.'
+  :'Проанализируй общий рынок по переданному снимку Bybit Spot. Определи ширину рынка, лидеров и слабые активы по доступным данным, затем дай бычий/базовый/медвежий сценарии, условия подтверждения и отмены, а также риски. Не выдумывай новости и индикаторы.';
+ if(button)button.disabled=true;
+ if(status)status.textContent='Получаем актуальный снимок рынка и отправляем запрос в AI…';
+ if(result)result.textContent='Анализ выполняется. Это может занять несколько секунд.';
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('ai-analyst',{body:{question,market}});
+  if(error)throw error;
+  if(!data||data.error)throw new Error(data?.error||'AI не вернул результат');
+  const answer=String(data.answer||'').trim();
+  if(!answer)throw new Error('AI вернул пустой ответ');
+  if(result)result.textContent=answer;
+  if(status)status.textContent='Готово · '+(data.model||'AI Analyst')+' · данные Bybit на '+new Date(market.capturedAt).toLocaleTimeString('ru-RU');
+  const history=v8Get('aiHistory',[]);
+  history.unshift({title:isCoin?'Анализ '+asset[0]+'/USDT':'Сценарии рынка',answer,createdAt:new Date().toISOString()});
+  v8Set('aiHistory',history.slice(0,20));
+  renderV10AIHistory();
+ }catch(error){
+  console.error('AI Analyst:',error);
+  if(status)status.textContent='Не удалось выполнить анализ: '+(error.message||'проверь подключение и лимит запросов');
+  if(result)result.textContent='Проверь интернет, авторизацию и доступность AI-сервера. Если лимит запросов исчерпан, попробуй завтра.';
+ }finally{if(button)button.disabled=false}
+}
+
+const v8OldRender=render;render=function(){if(!user)return;let m=$('#main');if(page==='ai'){m.innerHTML=aiPage();renderV10AIHistory()}else if(page==='more')m.innerHTML=morePage();else if(page==='radar')m.innerHTML=marketRadarPage();else if(page==='futures')m.innerHTML='';else if(page==='whales')m.innerHTML=whalePage();else if(page==='academy')m.innerHTML=academyPage();else if(page==='profile')m.innerHTML=profilePage();else if(page==='referral')m.innerHTML=referralPage();else if(page==='support'){m.innerHTML=supportPage();loadV8Support()}else if(page==='legal')m.innerHTML=legalPage();else if(page==='admin')m.innerHTML=adminPage();else if(page==='news')m.innerHTML=newsV8Page();else v8OldRender();if(page==='futures'){m.innerHTML='';futuresPage().then(h=>{if(page==='futures'&&$('#main')){$('#main').innerHTML=h}})}document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===(['more','ai','radar','whales','academy','referral','support','profile','legal','admin','news','futures','backtest','screener','heatmap','simulator','signals','settings'].includes(page)?'more':page)));if(page==='home')startV8HeroAuto();};
 document.querySelectorAll('[data-v8page]').forEach(b=>b.onclick=()=>v8Go(b.dataset.v8page));
 function startV8HeroAuto(){if(window.v8HeroTimer)clearInterval(window.v8HeroTimer);window.v8HeroTimer=setInterval(()=>{if(page==='home')v8HeroNext(1)},5600)}
 function v8HeroGo(next){let slides=[...document.querySelectorAll('.v8-home-slide')];if(!slides.length)return;next=(next+slides.length)%slides.length;slides.forEach((x,i)=>x.classList.toggle('active',i===next));document.querySelectorAll('.v8-slide-dot').forEach((x,i)=>x.classList.toggle('active',i===next))}function v8HeroNext(delta){let slides=[...document.querySelectorAll('.v8-home-slide')];if(!slides.length)return;let cur=slides.findIndex(x=>x.classList.contains('active'));v8HeroGo(cur+delta)}
