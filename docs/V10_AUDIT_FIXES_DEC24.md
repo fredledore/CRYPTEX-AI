@@ -25,3 +25,11 @@ This branch is a safe continuation of `v10/modern-glass`. It does not replace th
 3. Test login, password recovery, AI Analyst, support, watchlist sync, notifications and account deletion with separate test accounts.
 4. Add server-backed referral rewards and internal CRYPTEX coin/gift accounting only with a ledger, idempotency, abuse controls and RLS.
 5. Prepare a signed release build only after store owner inputs, privacy/legal texts and device QA are complete.
+
+## Connected Supabase project checks
+
+- The target Supabase project is active and the `ai-analyst` Edge Function is deployed with JWT verification enabled.
+- All nine V10 SQL migrations listed by the repository are present in the target project's migration history.
+- The public tables inspected have RLS enabled.
+- The `user_roles` table currently has zero rows. Owner/admin/support tools therefore have no configured role assignment in this project; do not silently grant an owner role without confirming the intended account.
+- Supabase security checks report leaked-password protection disabled and six callable `SECURITY DEFINER` functions. The inspected functions reject missing auth and scope writes to `auth.uid()` or ticket ownership; the warnings still need a deliberate review. Anonymous execution is disabled for these functions.
