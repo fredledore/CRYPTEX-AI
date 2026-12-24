@@ -1,0 +1,129 @@
+name: Build CRYPTEX AI signed Android release APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v10/modern-glass
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android-release-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-release-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout CRYPTEX AI
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm install
+
+      - name: Bundle Supabase client
+        working-directory: mobile
+        run: |
+          mkdir -p www/vendor
+          cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/vendor/supabase.js
+          test -s www/vendor/supabase.js
+
+      - name: Generate and sync Android project
+        working-directory: mobile
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Restore OAuth deep link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('mobile/android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          needle = '<action android:name="android.intent.action.MAIN" />'
+          if needle not in s:
+              raise SystemExit('Main activity intent filter not found')
+          start = s.find(needle)
+          activity_end = s.find('</activity>', start)
+          if activity_end < 0:
+              raise SystemExit('MainActivity closing tag not found')
+          block = '''
+                  <intent-filter android:autoVerify="false">
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="com.cryptexai.app" android:host="login-callback" />
+                  </intent-filter>
+          '''
+          if 'android:host="login-callback"' not in s:
+              s = s[:activity_end] + block + s[activity_end:]
+          p.write_text(s)
+          PY
+
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS secret" && exit 1)
+          test -n "$ANDROID_KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD secret" && exit 1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > mobile/android/app/release-key.jks
+          test -s mobile/android/app/release-key.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path('mobile/android/app/build.gradle')
+          s = p.read_text()
+          marker = 'buildTypes {'
+          if marker not in s:
+              raise SystemExit('Could not find buildTypes block in app/build.gradle')
+          signing = """signingConfigs {
+                  release {
+                      storeFile file("release-key.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+
+              """
+          if 'signingConfigs {' not in s:
+              s = s.replace(marker, signing + marker, 1)
+          pos = s.find(marker)
+          release_pos = s.find('release {', pos)
+          if release_pos < 0:
+              raise SystemExit('Could not find release buildType')
+          insert_at = release_pos + len('release {')
+          if 'signingConfig signingConfigs.release' not in s:
+              s = s[:insert_at] + '\n                signingConfig signingConfigs.release' + s[insert_at:]
+          p.write_text(s)
+          PY
+
+      - name: Build signed release APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease
+
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRYPTEX-AI-Android-release-APK
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
