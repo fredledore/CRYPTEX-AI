@@ -924,8 +924,9 @@ body{overflow:hidden!important}
 #app.hidden{display:none!important}
 html,body,#auth{scrollbar-width:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,#auth::-webkit-scrollbar{display:none}
-</style></head>
-<body>
+</style><style id="cx-fix">#app.hidden,#app.hidden~.v8-bottom{display:none!important}html,body{overflow-x:hidden;max-width:100%}#main,#main *{box-sizing:border-box}#main{min-width:0;max-width:100vw}#main section{max-width:100%}.cx-topbar{padding-top:calc(8px + var(--cx-top,0px))!important;height:auto!important}.cx-topbar input{border:0!important;outline:0;box-shadow:none!important}</style>
+<script>if(window.Capacitor?.isNativePlatform?.())document.documentElement.style.setProperty('--cx-top','max(env(safe-area-inset-top,0px),36px)')</script></head>
+<body><style>#cxs2{position:fixed;inset:0;z-index:99999;background:#000;display:grid;place-content:center;justify-items:center;gap:20px;transition:opacity .6s}#cxs2 div{font:800 32px system-ui;letter-spacing:5px;color:#fff;white-space:pre}#cxs2 span{display:inline-block;animation:ci .9s cubic-bezier(.2,.8,.2,1) both}#cxs2 i{height:2px;width:240px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:sw 1.8s ease-in-out infinite}@keyframes ci{from{opacity:0;transform:translateY(20px);filter:blur(10px)}}@keyframes sw{0%,100%{transform:scaleX(.1);opacity:.2}50%{transform:scaleX(1);opacity:1}}</style><div id="cxs2"><div><span style="animation-delay:0.00s">C</span><span style="animation-delay:0.08s">R</span><span style="animation-delay:0.16s">Y</span><span style="animation-delay:0.24s">P</span><span style="animation-delay:0.32s">T</span><span style="animation-delay:0.40s">E</span><span style="animation-delay:0.48s">X</span><span style="animation-delay:0.56s"> </span><span style="animation-delay:0.64s">A</span><span style="animation-delay:0.72s">I</span></div><i></i></div>
 <section id="auth">
  <div class="auth-orbit orbit-one"></div><div class="auth-orbit orbit-two"></div>
  <div class="auth-shell">
@@ -959,13 +960,30 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#auth::-webkit-scrollbar{display
   <button class="nav" data-page="portfolio"><span><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4h8v2M3 11h18"/></svg></span><em>Активы</em></button>
  </aside><main class="main" id="main"></main></div>
 </div>
-<nav class="v8-bottom" id="v8Bottom" aria-label="Основная навигация"><button data-v8page="home"><span><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Главная</button><button data-v8page="markets"><span><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h16M4 20h16"/></svg></span>Рынки</button><button data-v8page="terminal"><span><svg viewBox="0 0 24 24"><path d="m3 16 5-6 4 3 6-8 3 2"/></svg></span>График</button><button data-v8page="portfolio"><span><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4h8v2M3 11h18"/></svg></span>Активы</button><button data-v8page="profile"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-3.5 3.2-5.2 7.5-5.2s6.8 1.7 7.5 5.2"/></svg></span>Профиль</button></nav>
+<nav class="v8-bottom cx-exchange-bottom" id="v8Bottom" aria-label="Основная навигация"><button data-v8page="home"><span><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Главная</button><button data-v8page="markets"><span><svg viewBox="0 0 24 24"><path d="m3 17 5-6 4 3 7-9 2 2"/></svg></span>Рынки</button><button data-v8page="terminal"><span><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M8 2v6m8 8v6"/></svg></span>Торговать</button><button data-v8page="academy"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 15 6-6m-5 0h5v5"/></svg></span>Earn</button><button data-v8page="portfolio"><span><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4h8v2M3 11h18"/></svg></span>Активы</button></nav>
 <div id="launchSplash" class="launch-splash hidden"><div class="assemble-stage" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="launch-mark">C</div></div><div class="launch-word">CRYPTEX <b>AI</b></div><div class="launch-line"><i></i></div><div class="launch-caption">DIGITAL INTELLIGENCE INITIALIZED</div></div>
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalContent"></div></div><div id="toast" class="toast hidden"></div>
 <script src="./vendor/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s);let register=false,user=null,page='home',range='1H',tool='cursor',drawing=false,points=[],candles=[],chart=null,settingsTab='general',watch=['BTC','ETH','SOL'];
 const assets=[];
+
+
+function money(n){n=Number(n)||0;return '$'+n.toLocaleString('en-US',{maximumFractionDigits:n>=1?2:8})}
+function openCoin(s){chartSymbol=s+'USDT';v8Go('terminal')}
+function coinRow(a){const u=a[3]>=0;return `<button onclick="openCoin('${a[0].replace(/\W/g,'')}')" style="display:flex;justify-content:space-between;width:100%;padding:12px 4px;background:none;border:0;border-bottom:1px solid #1d2939;color:#eef4ff;text-align:left"><span><b>${a[0]}</b><br><small style="color:#8b9bb4">${a[1]}</small></span><span style="text-align:right">${money(a[2])}<br><small style="color:${u?'#34d399':'#f87171'}">${u?'+':''}${a[3].toFixed(2)}%</small></span></button>`}
+function cxBox(t,list,empty){return `<h1>${t}</h1><section class="box">${list.length?list.map(coinRow).join(''):`<p class="muted">${empty||'Загружаем котировки Bybit…'}</p>`}</section>`}
+function homePage(){return cxBox('Главная',assets.slice(0,8))}
+function marketPage(){return cxBox('Рынки',assets)}
+function portfolioPage(){return '<h1>Активы</h1><section class="box"><div id="portfolioTotal"></div><div id="holdings"></div><button class="primary" onclick="openAdd()">Добавить актив</button></section>'}
+function heatmapPage(){return cxBox('Heatmap',assets.slice(0,40))}
+function marketRadarPage(){const s=[...assets].sort((a,b)=>b[3]-a[3]);return cxBox('Лидеры роста',s.slice(0,8))+cxBox('Лидеры падения',s.slice(-8).reverse())}
+function whalePage(){return cxBox('Киты',[],'Раздел в разработке: источник данных о крупных сделках пока не подключён.')}
+async function futuresPage(){try{const j=await (await fetch('https://api.bybit.com/v5/market/tickers?category=linear')).json();const l=j.result.list.filter(x=>x.symbol.endsWith('USDT')).sort((a,b)=>b.turnover24h-a.turnover24h).slice(0,30).map(x=>[x.symbol.slice(0,-4),'Funding '+(x.fundingRate*100).toFixed(4)+'%',+x.lastPrice,x.price24hPcnt*100]);return cxBox('Фьючерсы',l)}catch(e){return cxBox('Фьючерсы',[],'Нет связи с Bybit. Откройте раздел ещё раз.')}}
+function render(){if(!user)return;const m=$('#main');
+ if(page==='home')m.innerHTML=homePage();else if(page==='markets')m.innerHTML=marketPage();else if(page==='terminal')m.innerHTML=terminal();else if(page==='portfolio')m.innerHTML=portfolioPage();else if(page==='heatmap')m.innerHTML=heatmapPage();else if(page==='watchlist')m.innerHTML=cxBox('Watchlist',assets.filter(a=>watch.includes(a[0])));else if(page==='screener'||page==='signals'||page==='ai')m.innerHTML=marketRadarPage();else m.innerHTML=cxBox('Раздел',[],'Этот раздел пока в разработке.');
+ wire();if(page==='terminal')setTimeout(initChart,0)}
+function wire(){document.querySelectorAll('#main [data-range]').forEach(b=>b.onclick=()=>{range=b.dataset.range;render()});document.querySelectorAll('#main [data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;render()});const s=$('#chartSymbol');if(s)s.onchange=()=>{chartSymbol=s.value;render()}}
 function toast(t){$('#toast').textContent=t;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),2400)}
 const SUPABASE_URL='https://fslmcxlsfmqbdpprryob.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_GZfkLy4MKqhQdDbjN520iQ_z_Ykbaw4';
@@ -979,8 +997,7 @@ try{
  status.id='authRuntimeStatus';
  status.setAttribute('role','alert');
  status.style.cssText='margin:12px 0;padding:11px 12px;border:1px solid #8a4b57;border-radius:10px;background:#351b27;color:#ffdce2;font-size:12px;line-height:1.5';
- status.textContent='Не удалось запустить авторизацию. Перезапусти приложение или установи актуальную версию. Если ошибка повторится, сообщи в поддержку.';
- $('#authForm').prepend(status);
+ status.textContent='Не удалось запустить авторизацию. Перезапусти приложение или установи актуальную версию. Если ошибка повторится, сообщи в поддержку.'; $('#authForm').prepend(status);
 }
 $('#switchMode').onclick=()=>{register=!register;const card=$('#auth .auth-card'),f=$('#authForm');card.classList.remove('auth-card-switch');f.classList.remove('auth-refresh');void card.offsetWidth;card.classList.add('auth-card-switch');f.classList.add('auth-refresh');$('#authTitle').textContent=register?'Создать аккаунт':'С возвращением';$('#authDesc').textContent=register?'Создай аккаунт и настрой своё рыночное пространство.':'Войди, чтобы открыть свой торговый терминал.';$('#nameField').classList.toggle('hidden',!register);$('#confirmPasswordField').classList.toggle('hidden',!register);$('#forgotPassword').classList.toggle('hidden',register);$('#authSubmit').querySelector('span').textContent=register?'Создать аккаунт':'Войти в терминал';$('#password').autocomplete=register?'new-password':'current-password';$('#switchText').textContent=register?'Уже есть аккаунт?':'Нет аккаунта?';$('#switchMode').textContent=register?'Войти':'Создать аккаунт';setTimeout(()=>{card.classList.remove('auth-card-switch');f.classList.remove('auth-refresh')},650)};
 $('#togglePassword').onclick=()=>{const input=$('#password'),show=input.type==='password';input.type=show?'text':'password';$('#togglePassword').textContent=show?'Скрыть':'Показать';$('#togglePassword').setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль')};
@@ -1104,7 +1121,7 @@ async function showApp(){
  authScreen.classList.add('hidden');authScreen.setAttribute('aria-hidden','true');
  appScreen.classList.remove('hidden');appScreen.removeAttribute('aria-hidden');
  setAuthError('');
- $('#userLabel').textContent=user.name;$('#avatar').textContent=(user.name||'T')[0].toUpperCase();
+ if($('#userLabel'))$('#userLabel').textContent=user.name;if($('#avatar'))$('#avatar').textContent=(user.name||'T')[0].toUpperCase();
  render();let splash=$('#launchSplash');if(splash&&!v10SplashPlayed){v10SplashPlayed=true;splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},2480)}
 }
 async function logout(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){console.error('Sign out:',error);toast('Не удалось выйти из аккаунта.')}}
@@ -1287,7 +1304,7 @@ function signalsPage(){return `<div class="page-title"><div><h1>Сигналы �
 function addAlert(){let coin=$('#alertCoin').value,op=$('#alertOp').value,price=Number($('#alertPrice').value);if(!price||price<=0)return toast('Введи корректную цену');alerts.push({coin,op,price});render();toast('Уведомление добавлено')}
 function removeAlert(i){alerts.splice(i,1);render()}
 function technicalSummary(){let a=assets[0],change=a?.[3]||0,bias=change>1?'Положительный импульс':change< -1?'Отрицательный импульс':'Нейтральный';return `<div class="extra-grid"><div class="stat"><small>Импульс</small><strong>${bias}</strong></div><div class="stat"><small>Условный RSI</small><strong>${Math.max(15,Math.min(85,50+change*7)).toFixed(1)}</strong></div><div class="stat"><small>Тренд по 24ч</small><strong>${change>=0?'Положительный':'Отрицательный'}</strong></div><div class="stat"><small>Сценарий</small><strong>${change>0?'Осторожно бычий':'Осторожно медвежий'}</strong></div></div><p class="chart-note">Упрощённая оценка по изменению за сутки, не настоящий расчёт RSI/EMA и не прогноз.</p>`}
-async function loadRealMarkets(){try{let r=await fetch('https://api.bybit.com/v5/market/tickers?category=spot');if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(j.retCode!==0)throw Error(j.retMsg);marketCache=j.result.list||[];let top=marketCache.filter(x=>x.symbol.endsWith('USDT')).sort((a,b)=>Number(b.turnover24h)-Number(a.turnover24h));const currentSymbols=top.slice(0,120).map(x=>x.symbol);const previousSymbols=v8Get('marketSymbolsSeen',[]);if(previousSymbols.length){const fresh=currentSymbols.filter(x=>!previousSymbols.includes(x));if(fresh.length){addAppNotification('new_coin','Новые монеты в списке Bybit',fresh.slice(0,5).map(x=>x.replace('USDT','')).join(', ')+(fresh.length>5?' и другие':'')+' появились среди отслеживаемых рынков.','markets','market-symbols-'+currentSymbols.join('|').slice(0,120));}}v8Set('marketSymbolsSeen',currentSymbols);if(top.length){let names={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',DOGE:'Dogecoin',BNB:'BNB',ADA:'Cardano',TON:'Toncoin',USDC:'USD Coin',HYPE:'Hyperliquid',AAVE:'Aave',BONK:'Bonk',DOOD:'Doodles',LINK:'Chainlink',TRX:'TRON',SUI:'Sui',AVAX:'Avalanche',DOT:'Polkadot',LTC:'Litecoin',BCH:'Bitcoin Cash',NEAR:'NEAR Protocol',UNI:'Uniswap',PEPE:'Pepe',WIF:'dogwifhat',SHIB:'Shiba Inu',ARB:'Arbitrum',OP:'Optimism',ETC:'Ethereum Classic',APT:'Aptos',FIL:'Filecoin',ICP:'Internet Computer',ATOM:'Cosmos',XLM:'Stellar',XMR:'Monero',HBAR:'Hedera',MNT:'Mantle',INJ:'Injective',SEI:'Sei',RENDER:'Render',FET:'Artificial Superintelligence Alliance',TAO:'Bittensor',PAXG:'PAX Gold',DAI:'Dai'};assets.splice(0,assets.length,...top.slice(0,120).map(x=>{let base=x.symbol.slice(0,-4);return [base,names[base]||base,Number(x.lastPrice),Number(x.price24hPcnt)*100,Number(x.turnover24h)]}));if(page==='markets'||page==='watchlist')render()}toast('Котировки Bybit обновлены')}catch(e){toast('Bybit API недоступен: проверь интернет')}}
+async function loadRealMarkets(){try{let r=await fetch('https://api.bybit.com/v5/market/tickers?category=spot');if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(j.retCode!==0)throw Error(j.retMsg);marketCache=j.result.list||[];let top=marketCache.filter(x=>x.symbol.endsWith('USDT')).sort((a,b)=>Number(b.turnover24h)-Number(a.turnover24h));const currentSymbols=top.map(x=>x.symbol);const previousSymbols=v8Get('marketSymbolsSeen',[]);if(previousSymbols.length){const fresh=currentSymbols.filter(x=>!previousSymbols.includes(x));if(fresh.length){addAppNotification('new_coin','Новые монеты в списке Bybit',fresh.slice(0,5).map(x=>x.replace('USDT','')).join(', ')+(fresh.length>5?' и другие':'')+' появились среди отслеживаемых рынков.','markets','market-symbols-'+currentSymbols.join('|').slice(0,120));}}v8Set('marketSymbolsSeen',currentSymbols);if(top.length){let names={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',XRP:'XRP',DOGE:'Dogecoin',BNB:'BNB',ADA:'Cardano',TON:'Toncoin',USDC:'USD Coin',HYPE:'Hyperliquid',AAVE:'Aave',BONK:'Bonk',DOOD:'Doodles',LINK:'Chainlink',TRX:'TRON',SUI:'Sui',AVAX:'Avalanche',DOT:'Polkadot',LTC:'Litecoin',BCH:'Bitcoin Cash',NEAR:'NEAR Protocol',UNI:'Uniswap',PEPE:'Pepe',WIF:'dogwifhat',SHIB:'Shiba Inu',ARB:'Arbitrum',OP:'Optimism',ETC:'Ethereum Classic',APT:'Aptos',FIL:'Filecoin',ICP:'Internet Computer',ATOM:'Cosmos',XLM:'Stellar',XMR:'Monero',HBAR:'Hedera',MNT:'Mantle',INJ:'Injective',SEI:'Sei',RENDER:'Render',FET:'Artificial Superintelligence Alliance',TAO:'Bittensor',PAXG:'PAX Gold',DAI:'Dai'};assets.splice(0,assets.length,...top.map(x=>{let base=x.symbol.slice(0,-4);return [base,names[base]||base,Number(x.lastPrice),Number(x.price24hPcnt)*100,Number(x.turnover24h)]}));if(page==='home'||page==='markets'||page==='watchlist')render()}toast('Котировки Bybit обновлены')}catch(e){toast('Bybit API недоступен: проверь интернет')}}
 function showIndicators(){let el=$('#modalContent');el.innerHTML=`<h3>Технические индикаторы</h3><p class="muted">Выбери инструменты анализа графика.</p>${['RSI (14)','MACD (12,26,9)','EMA 20','EMA 50','Bollinger Bands','Объём торгов','VWAP','ATR (14)'].map(x=>`<div class="setting-line"><b>${x}</b><input type="checkbox" checked></div>`).join('')}<button onclick="$('#modal').classList.add('hidden')">Готово</button>`;$('#modal').classList.remove('hidden')}
 function toggleChartFullscreen(){let el=$('.chart-box');if(el&&!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()}
 const oldWire=wire;wire=function(){oldWire();document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===b));render()})}
@@ -1970,6 +1987,117 @@ if(user)showApp();else{
  }else playAuthEntrance();
 }
 
+
+
+/* Auth landing + one-time Academy welcome per account */
+let cxAcademyWelcomeOpen=false;
+function cxDismissAcademyWelcome(start){
+ const gate=document.getElementById('cxAcademyWelcome');
+ if(gate)gate.remove();
+ cxAcademyWelcomeOpen=false;
+ try{localStorage.setItem('cx_academy_welcome_seen_'+user.id,'1')}catch(e){}
+ if(start)v8Go('academy');}
+function cxShowAcademyWelcome(){
+ if(!user?.id||cxAcademyWelcomeOpen)return;
+ let seen=false;
+ try{seen=localStorage.getItem('cx_academy_welcome_seen_'+user.id)==='1'}catch(e){}
+ if(seen)return;
+ cxAcademyWelcomeOpen=true;
+ const images=Array.isArray(v8CourseImages)?v8CourseImages:[];
+ const gate=document.createElement('div');
+ gate.id='cxAcademyWelcome';
+ gate.className='cx-academy-welcome';
+ gate.innerHTML='<section class="cx-academy-welcome-card" role="dialog" aria-modal="true" aria-labelledby="cxAcademyTitle">'+
+ '<button type="button" class="cx-academy-close" aria-label="Закрыть" onclick="cxDismissAcademyWelcome(false)">×</button>'+
+ '<div class="cx-academy-eyebrow">CRYPTEX AI · ACADEMY</div>'+
+ '<div class="cx-academy-title-wrap"><h2 id="cxAcademyTitle">Добро пожаловать!</h2><p>Начни знакомство с крипторынком — от первых понятий до анализа графиков и управления риском.</p></div>'+
+ '<div class="cx-academy-welcome-grid">'+
+ '<article><img src="'+(images[0]||'')+'" alt="Основы крипторынка"><b>Основы крипторынка</b><small>Монеты, пары и устройство рынка</small></article>'+
+ '<article><img src="'+(images[1]||'')+'" alt="Чтение графиков"><b>Чтение графиков</b><small>Свечи, тренды и уровни</small></article>'+
+ '<article><img src="'+(images[2]||'')+'" alt="Риск-менеджмент"><b>Риск-менеджмент</b><small>Планирование и контроль риска</small></article>'+
+ '</div><div class="cx-academy-welcome-actions"><button type="button" class="cx-academy-start" onclick="cxDismissAcademyWelcome(true)">Начать обучение <span>→</span></button><button type="button" class="cx-academy-later" onclick="cxDismissAcademyWelcome(false)">Позже</button></div>'+
+ '<small class="cx-academy-note">Бесплатные интерактивные уроки и проверка знаний. Материалы носят образовательный характер.</small></section>';
+ document.body.appendChild(gate);
+ gate.addEventListener('click',e=>{if(e.target===gate)cxDismissAcademyWelcome(false)});
+}
+const cxAuthShowBase=showApp;
+showApp=function(){
+ if(!user)return;
+ page='home';
+ const splash=document.getElementById('launchSplash');
+ if(splash){splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')}
+ cxAuthShowBase();
+ const app=document.getElementById('app');
+ if(app){app.classList.remove('hidden');app.removeAttribute('aria-hidden')}
+ document.getElementById('v8Bottom')?.classList.add('visible');
+ document.querySelectorAll('#v8Bottom [data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page==='home'));
+ if(window.cxAuthLandingUserId!==user.id){window.cxAuthLandingUserId=user.id;setTimeout(()=>{if(user?.id)cxShowAcademyWelcome()},450)}
+};
+
+/* CRYPTEX AI — exchange-inspired mobile home and markets */
+let cxExchangeHomeFilter='popular';
+function cxExchangeAssetRow(a){
+ const sym=v9Safe(a[0]),name=v9Safe(a[1]||a[0]),change=Number(a[3]||0);
+ return '<button class="cx-ex-coin" onclick="v9OpenSymbol(\''+sym+'\')"><span class="cx-ex-coin-left">'+v9CoinMark(a[0])+'<span><b>'+sym+' <small>/ USDT</small></b><small>'+name+' · '+(Number(a[4]||0)>0?moneyCompact(Number(a[4])):'Bybit Spot')+'</small></span></span><span class="cx-ex-coin-price"><b>'+money(a[2])+'</b><i class="'+(change>=0?'up':'down')+'">'+v9Pct(change)+'</i></span></button>';
+}
+function moneyCompact(n){return new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(n)+' USDT'}
+function cxExchangeCoinList(filter,limit){
+ let list=assets.filter(a=>Number.isFinite(Number(a[2])));
+ if(filter==='favorites')list=list.filter(a=>watch.includes(a[0]));
+ else if(filter==='new')list=list.slice().sort((a,b)=>Math.abs(Number(b[3]||0))-Math.abs(Number(a[3]||0)));
+ else list=list.slice().sort((a,b)=>Number(b[4]||0)-Number(a[4]||0));
+ return list.slice(0,limit||12);
+}
+function cxExchangeHome(){
+ const btc=v9BySymbol('BTC'),eth=v9BySymbol('ETH');
+ const movers=cxExchangeCoinList('popular',8);
+ const total=assets.length;
+ return '<div class="cx-exchange-page">'+
+ '<section class="cx-ex-balance"><div class="cx-ex-balance-copy"><small>ОБЗОР РЫНКА</small><strong>'+(btc?money(btc[2]):'—')+'</strong><span>BTC / USDT '+(btc?'<i class="'+(Number(btc[3])>=0?'up':'down')+'">'+v9Pct(btc[3])+'</i>':'Ожидание Bybit')+'</span></div><button onclick="v9OpenSymbol(\'BTC\')">Открыть график</button><div class="cx-ex-balance-art"></div></section>'+
+ '<div class="cx-ex-shortcuts"><button onclick="v8Go(\'academy\')"><i>▣</i><b>Курсы</b><small>Обучение</small></button><button onclick="v8Go(\'news\')"><i>◉</i><b>Новости</b><small>Крипторынок</small></button><button onclick="v8Go(\'ai\')"><i>✧</i><b>AI Analyst</b><small>Аналитика</small></button><button onclick="v8Go(\'signals\')"><i>⌁</i><b>Сигналы</b><small>Уведомления</small></button></div>'+
+ '<section class="cx-ex-promo"><div><span>CRYPTEX ACADEMY</span><h3>Разбирайся в рынке шаг за шагом</h3><p>Короткие уроки, понятные схемы и проверка знаний.</p><button onclick="v8Go(\'academy\')">Открыть курсы <b>→</b></button></div><div class="cx-ex-promo-art">✦</div></section>'+
+ '<section class="cx-ex-news"><div class="cx-ex-section-head"><div><small>DISCOVER</small><h2>Виджеты и события</h2></div><button onclick="v8Go(\'news\')">Все новости →</button></div><div class="cx-ex-widget-grid"><button class="cx-ex-widget" onclick="v8Go(\'news\')"><i>◷</i><b>Crypto News</b><span>Лента новостей и событий рынка</span><em>Открыть →</em></button><button class="cx-ex-widget" onclick="v8Go(\'academy\')"><i>▤</i><b>Курсы крипты</b><span>Уроки от основ до анализа графиков</span><em>Продолжить →</em></button><button class="cx-ex-widget" onclick="v8Go(\'radar\')"><i>◈</i><b>Market Radar</b><span>Лидеры роста, падения и активность</span><em>Смотреть →</em></button></div></section>'+
+ '<section class="cx-ex-coins"><div class="cx-ex-section-head"><div><small>BYBIT SPOT · LIVE</small><h2>Монеты</h2></div><button onclick="v8Go(\'markets\')">Все рынки →</button></div><div class="cx-ex-tabs"><button class="'+(cxExchangeHomeFilter==='popular'?'active':'')+'" onclick="cxExchangeSetHomeFilter(\'popular\')">Популярные</button><button class="'+(cxExchangeHomeFilter==='new'?'active':'')+'" onclick="cxExchangeSetHomeFilter(\'new\')">Движение</button><button class="'+(cxExchangeHomeFilter==='favorites'?'active':'')+'" onclick="cxExchangeSetHomeFilter(\'favorites\')">Избранное</button></div><div class="cx-ex-coin-head"><span>АКТИВ</span><span>ЦЕНА / 24Ч</span></div><div id="cxExHomeCoins">'+(movers.length?movers.map(cxExchangeAssetRow).join(''):'<div class="cx-ex-empty">Загружаем реальные котировки Bybit…</div>')+'</div><button class="cx-ex-all" onclick="v8Go(\'markets\')">Показать все монеты <b>→</b></button></section>'+
+ '<div class="cx-ex-footnote">Котировки обновляются из Bybit Spot. Новости и учебные материалы открываются в соответствующих разделах приложения.</div></div>';
+}
+function cxExchangeSetHomeFilter(filter){cxExchangeHomeFilter=filter;const host=document.getElementById('cxExHomeCoins');if(host){host.innerHTML=cxExchangeCoinList(filter,8).map(cxExchangeAssetRow).join('')||'<div class="cx-ex-empty">В этом списке пока нет монет.</div>';document.querySelectorAll('.cx-ex-tabs button').forEach(b=>b.classList.toggle('active',b.textContent.trim()===(filter==='popular'?'Популярные':filter==='new'?'Движение':'Избранное')))}}
+function cxExchangeMarkets(){
+ const rows=cxExchangeCoinList('popular',120);
+ return '<div class="cx-exchange-page cx-exchange-markets"><div class="cx-ex-market-search"><span>⌕</span><input id="cxExMarketSearch" placeholder="Поиск монеты..." oninput="cxExchangeFilterMarkets(this.value)"><button onclick="loadRealMarkets()" aria-label="Обновить">↻</button></div><div class="cx-ex-market-tabs"><button class="active">Спот</button><button onclick="v8Go(\'futures\')">Фьючерсы</button><button onclick="v8Go(\'watchlist\')">Избранное</button><button onclick="v8Go(\'radar\')">Обзор</button></div><div class="cx-ex-market-pills"><span class="active">Популярные</span><span>Новые</span><span>USDT</span><span>Все пары⌄</span></div><div class="cx-ex-market-columns"><span>ТОРГОВАЯ ПАРА / ОБЪЁМ</span><span>ЦЕНА</span><span>24Ч</span></div><section id="cxExMarketRows" class="cx-ex-market-list">'+(rows.length?rows.map(cxExchangeAssetRow).join(''):'<div class="cx-ex-empty">Загружаем котировки Bybit…</div>')+'</section><p class="cx-ex-footnote">Показаны реальные пары Bybit Spot. Нажми на монету, чтобы открыть график.</p></div>';
+}
+function cxExchangeFilterMarkets(q){
+ const host=document.getElementById('cxExMarketRows');if(!host)return;
+ const needle=String(q||'').trim().toLowerCase();
+ const list=cxExchangeCoinList('popular',120).filter(a=>(a[0]+' '+a[1]).toLowerCase().includes(needle));
+ host.innerHTML=list.length?list.map(cxExchangeAssetRow).join(''):'<div class="cx-ex-empty">Монеты не найдены.</div>';
+}
+const cxExchangeRenderBase=render;
+render=function(){
+ if(page==='home'||page==='markets'){
+  if(!user)return;
+  const host=document.getElementById('main');
+  if(host)host.innerHTML=page==='home'?cxExchangeHome():cxExchangeMarkets();
+  document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===page));
+  if(page==='markets'&&!assets.length)loadRealMarkets();
+  return;
+ }
+ cxExchangeRenderBase();
+ document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===page||(page==='terminal'&&b.dataset.v8page==='terminal')||(page==='academy'&&b.dataset.v8page==='academy')||(page==='portfolio'&&b.dataset.v8page==='portfolio')));
+};
+/* Single delegated navigation handler: survives page re-renders and WebView DOM changes. */
+document.addEventListener('click',function(event){
+ const button=event.target&&event.target.closest?event.target.closest('#v8Bottom [data-v8page]'):null;
+ if(!button)return;
+ event.preventDefault();
+ event.stopPropagation();
+ if(typeof v8Go==='function')v8Go(button.getAttribute('data-v8page'));
+},true);
+document.addEventListener('DOMContentLoaded',function(){
+ const nav=document.getElementById('v8Bottom');
+ if(nav){nav.style.pointerEvents='auto';nav.querySelectorAll('button').forEach(b=>{b.type='button';b.style.pointerEvents='auto'})}
+});
+document.querySelectorAll('#v8Bottom [data-v8page]').forEach(b=>{b.type='button';b.onclick=null});
+ 
 </script>
 <script>
 (function(){
@@ -1996,6 +2124,228 @@ if(user)showApp();else{
  auth.addEventListener('focusin',syncAuthViewport);
  auth.addEventListener('focusout',function(){setTimeout(syncAuthViewport,180)});
  syncAuthViewport();
+})();
+</script>
+<style>
+html,body,#app,#main{background:#000!important}
+html body #app #main{padding:14px 16px 110px!important}
+html body #app #main .bb .muted{color:#8a8f98!important}
+html body #app #main .bb h2{font-size:17px;margin:22px 0 8px;color:#fff}html body #app #main .bb button{font:inherit;color:#fff;border:0;background:none!important;padding:0;box-shadow:none!important;min-height:0;margin:0}
+html body #app #main .bb .mut{color:#8a8f98;font-size:13px}html body #app #main .bb .big{font-size:34px;font-weight:700;color:#fff}
+html body #app #main .bb .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+html body #app #main .bb .cta{background:#2ee6a8!important;color:#04110c!important;border-radius:999px;padding:12px 22px;font-weight:700}
+html body #app #main .bb .qa{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0;text-align:center}html body #app #main .bb .qa button{font-size:12px}
+html body #app #main .bb .qa i{display:grid;place-items:center;width:50px;height:50px;margin:0 auto 6px;border-radius:50%;background:#17181b;font-style:normal;font-size:20px}
+html body #app #main .bb .bcard{display:block;width:100%;background:#141416!important;border-radius:16px;padding:16px!important;text-align:left}
+html body #app #main .bb .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}html body #app #main .bb .bcard b{display:block;margin:8px 0 4px}
+html body #app #main .bb .bar{height:6px;border-radius:9px;background:#2a2c31;margin-top:12px}html body #app #main .bb .bar s{display:block;height:100%;border-radius:9px;background:#2ee6a8}
+html body #app #main .bb .tabs{display:flex;gap:18px;overflow-x:auto;margin:16px 0 8px}html body #app #main .bb .tabs button{color:#6f747d;font-weight:600;white-space:nowrap}html body #app #main .bb .tabs button.on{color:#fff}
+html body #app #main .bb .brow{display:grid!important;grid-template-columns:36px 1fr auto 86px;gap:10px;align-items:center;width:100%;padding:11px 0!important;text-align:left}
+html body #app #main .bb .ic{width:36px;height:36px;border-radius:50%;background:#222429;display:grid;place-items:center;font-weight:700}
+html body #app #main .bb .chg{border-radius:10px;padding:9px 0;text-align:center;font-weight:600}html body #app #main .bb .up{background:#0fbf68!important}html body #app #main .bb .dn{background:#f23c4c!important}
+html body #app #main .bb input{width:100%;background:#1b1c20;border:0;border-radius:999px;padding:13px 18px;color:#fff}
+.v8-bottom{background:#0b0b0d!important;border-radius:26px 26px 0 0;border:1px solid #222!important}.v8-bottom button{background:none!important}.v8-bottom button.active{color:#fff!important}
+html body #v8Bottom,html body .v8-bottom{background:#0b0b0d!important;border-radius:24px 24px 0 0!important}
+html body #v8Bottom button,html body #v8Bottom button.active{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html body #v8Bottom button.active,html body #v8Bottom button.active *{color:#fff!important}
+html body #app #main .bb .ic{position:relative;overflow:hidden}.ic em{font-style:normal}.ic img{position:absolute;width:100%;height:100%}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:16px;background:#0b1210;display:grid;gap:12px}
+.hero u{position:absolute;width:190px;height:190px;border-radius:50%;filter:blur(45px);opacity:.55;background:#2ee6a8;top:-60px;left:-40px;animation:orb 9s ease-in-out infinite alternate}.hero u+u{background:#6c5cff;left:60%;top:40px;animation-duration:12s}.hero u+u+u{background:#00b8ff;left:25%;top:100px;animation-duration:15s}
+@keyframes orb{to{transform:translate(70px,40px) scale(1.3)}}@keyframes fl{50%{transform:translateY(-6px)}}
+html body #app #main .bb .fl{position:relative;display:flex;align-items:center;gap:14px;text-align:left;padding:16px!important;border-radius:18px;background:#ffffff14!important;border:1px solid #ffffff22;backdrop-filter:blur(10px);animation:fl 4s ease-in-out infinite}
+.fl+.fl{animation-delay:-2s!important}.fl span{flex:1}.fl i{font-style:normal;font-size:24px}.fl small{color:#b9c2cc}
+html body #cxGlobalSearch{background:transparent!important;border:0!important}
+html body .cx-topbar{box-sizing:border-box;align-items:center}
+html body #app #main .mobile-terminal-head{display:none}
+html body #app #main .chart-box{background:radial-gradient(circle at 80% 0,#2ee6a826,transparent 45%),#0b0c0f!important;border:0!important;box-shadow:none!important;margin:0 -8px}
+html body #app #main .chart-wrap{height:430px;border:0!important;border-radius:18px;background:linear-gradient(180deg,#10141a,#07080a)!important}
+html body #app #main #chart{height:100%}
+.cxs{display:flex;gap:8px;margin:10px 0}html body #app #main .cxs button{flex:1;padding:9px;border-radius:999px;border:0;background:#17181b!important;color:#8a8f98}html body #app #main .cxs button.on{color:#04110c;background:#2ee6a8!important}
+html body .toast,html body #toast,html body .toast *{color:#fff!important}
+</style>
+<script>
+(()=>{
+let tab='pop',q='',fut=null;
+const mine=['home','markets','portfolio'];
+const vol=n=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n?Math.round(n/1e3)+'K':'—';
+const ico=s=>{const c=s.replace(/^(1000000|10000|1000)/,'').toLowerCase();return `<span class="ic"><em>${s[0]}</em><img loading="lazy" alt="" src="https://assets.coincap.io/assets/icons/${c}@2x.png" onload="this.previousSibling.remove()" onerror="if(this.dataset.f)this.remove();else{this.dataset.f=1;this.src='https://static.okx.com/cdn/oksupport/asset/currency/icon/${c}.png'}"></span>`};
+const row=a=>{const s=String(a[0]).replace(/\W/g,'');return `<button class="brow" data-s="${s}" onclick="openCoin('${s}')">${ico(s)}<span><b>${s}</b> <span class="mut">/ USDT</span><br><span class="mut">${vol(a[4])} USDT</span></span><b>${money(a[2]).slice(1)}</b><span class="chg ${a[3]<0?'dn':'up'}">${a[3]>0?'+':''}${a[3].toFixed(2)}%</span></button>`};
+function list(){
+ let l=tab==='fut'?(fut||[]):tab==='fav'?assets.filter(a=>watch.includes(a[0])):tab==='top'?[...assets].sort((a,b)=>b[3]-a[3]):assets;
+ l=l.filter(a=>a[0].toLowerCase().includes(q));
+ if(page==='home')l=l.slice(0,8);
+ return l.length?l.map(row).join(''):`<p class="mut">${q?'Ничего не найдено':tab==='fav'?'В избранном пока пусто':'Загружаем котировки…'}</p>`}
+const tabs=t=>`<div class="tabs">${t.map(([k,n])=>`<button class="${tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
+function stats(){const h=JSON.parse(localStorage.holdings||'{}');const sum=Object.entries(h).reduce((s,[k,n])=>s+n*(assets.find(a=>a[0]===k)?.[2]||0),0);const d=v8Get('academyDone',[]);return{sum,done:Array.isArray(d)?d.length:0}}
+const card=(go,ic,t,s)=>`<button class="bcard" data-go="${go}">${ic}<b>${t}</b><span class="mut">${s}</span></button>`;
+const total=(s,b)=>`<div class="hd"><div><div class="mut">Общие активы</div><div class="big">${s.sum.toFixed(2)} <span class="mut">USD</span></div></div><button class="cta" data-go="${b[0]}">${b[1]}</button></div>`;
+const hero=()=>`<div class="hero"><u></u><u></u><u></u>${[['academy','🎓','Пройти курсы','Уроки трейдинга с нуля'],['terminal','📈','Начать торговать','Графики и анализ рынка']].map(x=>`<button class="fl" data-go="${x[0]}"><i>${x[1]}</i><span><b>${x[2]}</b><br><small>${x[3]}</small></span><i>›</i></button>`).join('')}</div>`;
+const views={
+ home(){return hero()+`<div class="qa">${[['academy','🎓','Обучение'],['watchlist','☆','Избранное'],['ai','✦','AI-анализ'],['profile','👤','Профиль']].map(x=>`<button data-go="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}</div>`+tabs([['pop','Популярные'],['fav','Избранное'],['top','Лидеры роста']])+`<div id="bbl">${list()}</div>`},
+ markets(){return `<input id="bbq" placeholder="Поиск монеты" value="${q.replace(/[^\wа-я]/gi,'')}">`+tabs([['pop','Спот'],['fut','Фьючерсы'],['fav','Избранное'],['top','Лидеры роста']])+`<div class="hd mut"><span>Пара / объём</span><span>Цена · 24ч</span></div><div id="bbl">${list()}</div>`},
+ portfolio(){const s=stats();return hero()+`<h2>С чего начать</h2><div class="grid">${card('academy','🎓','Пройти обучение','Пройдено уроков: '+s.done)}${card('terminal','📈','Начать торговать','График монет. Сделки пока не подключены')}${card('watchlist','⭐','Следить за рынком','Ваши избранные монеты')}${card('ai','🤖','AI-анализ','Сценарии и риски')}</div><div class="hd"><h2>Мои активы</h2><button class="mut" data-go="add">+ Добавить</button></div><div class="bcard"><div id="holdings"></div></div><div id="portfolioTotal" hidden></div>`}
+};
+function draw(){
+ const m=document.getElementById('main');
+ m.innerHTML=`<div class="bb">${views[page]()}</div>`;
+ if(page==='portfolio'){renderHoldings();if(!Object.keys(JSON.parse(localStorage.holdings||'{}')).length)document.getElementById('holdings').innerHTML='<span class="mut">Пока пусто. Нажмите «+ Добавить».</span>'}
+ m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go==='add'?openAdd():v8Go(b.dataset.go));
+ m.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{tab=b.dataset.t;draw();if(tab==='fut'&&!fut){try{const j=await(await fetch('https://api.bybit.com/v5/market/tickers?category=linear')).json();fut=j.result.list.filter(x=>x.symbol.endsWith('USDT')).sort((a,b)=>b.turnover24h-a.turnover24h).map(x=>[x.symbol.slice(0,-4),'',+x.lastPrice,x.price24hPcnt*100,+x.turnover24h]);if(mine.includes(page))draw()}catch(e){toast('Нет связи с Bybit')}}});
+ const i=document.getElementById('bbq');if(i)i.oninput=()=>{q=i.value.trim().toLowerCase();document.getElementById('bbl').innerHTML=list()};
+}
+const TH={ex:['Биржа','#0fbf68','#f23c4c'],neon:['Неон','#00e5ff','#ff3d9a'],wave:['Волна','#2ee6a8','#8b7bff']};
+const ic0=initChart;
+initChart=function(){
+ ic0.apply(this,arguments);
+ const wrap=document.querySelector('#main .chart-wrap');if(!wrap)return;
+ let k=localStorage.cxStyle;if(!TH[k])k='ex';
+ if(!wrap.previousElementSibling?.classList.contains('cxs')){
+  wrap.insertAdjacentHTML('beforebegin',`<div class="cxs">${Object.entries(TH).map(([i,t])=>`<button data-s="${i}" class="${i===k?'on':''}">${t[0]}</button>`).join('')}</div>`);
+  wrap.previousElementSibling.onclick=e=>{const s=e.target.dataset.s;if(s){localStorage.cxStyle=s;render()}};
+ }
+ if(!chartInstance||!candleSeries)return;
+ const [,up,dn]=TH[k];
+ chartInstance.applyOptions({layout:{background:{type:'solid',color:'transparent'},textColor:'#7d848f'},grid:{vertLines:{visible:false},horzLines:{color:'#ffffff0d'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,barSpacing:8},kineticScroll:{touch:true,mouse:true}});
+ candleSeries.applyOptions({upColor:up,downColor:dn,wickUpColor:up,wickDownColor:dn,borderVisible:false,visible:k!=='wave'});
+ document.getElementById('chart').style.filter=k==='neon'?'drop-shadow(0 0 4px #00e5ff88)':'';
+ if(k==='wave'){
+  const area=chartInstance.addAreaSeries({lineColor:up,topColor:'#2ee6a866',bottomColor:'#8b7bff05',lineWidth:3,lineType:2});
+  const pt=c=>c.close===undefined?c:{time:c.time,value:c.close};
+  const set=candleSeries.setData.bind(candleSeries),upd=candleSeries.update.bind(candleSeries);
+  candleSeries.setData=d=>{set(d);area.setData(d.map(pt))};
+  candleSeries.update=c=>{upd(c);area.update(pt(c))};
+  if(candleSeries.data)area.setData(candleSeries.data().map(pt));
+ }
+};
+const base=render;
+render=function(){
+ if(!user)return;
+ if(page==='home'&&tab==='fut')tab='pop';
+ if(mine.includes(page))draw();else base();
+ document.querySelectorAll('#v8Bottom [data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===page));
+};
+const load=loadRealMarkets;
+loadRealMarkets=async function(){await load.apply(this,arguments);if(user&&mine.includes(page)&&document.activeElement?.id!=='bbq')render()};
+document.querySelectorAll('#v8Bottom [data-v8page=terminal]').forEach(b=>{const t=[...b.childNodes].reverse().find(n=>n.textContent.trim());if(t)t.textContent='Торговать'});
+const e=document.querySelector('#v8Bottom [data-v8page=academy]');const t=e&&[...e.childNodes].reverse().find(n=>n.textContent.trim());if(t)t.textContent='Обучение';
+})();
+</script>
+<style>
+#launchSplash,#cxAcademyWelcome{display:none!important}
+html body .cx-topbar{display:flex!important;align-items:center;gap:10px}html body .cx-topbar .cx-top-search{flex:1;min-width:0}
+#cxav{flex:none;position:static!important;width:40px;height:40px;border-radius:50%;border:0;background:#2a2c31!important;color:#fff;padding:0;font-weight:700}
+html body #app #main .x button{background:#17181b!important;color:#fff;border:0!important;border-radius:12px;padding:10px 14px!important;box-shadow:none!important;min-height:0;margin:0;font:inherit}
+html body #app #main .x button.on{background:#fff!important;color:#000!important}
+.x{color:#fff}.x .m{color:#8a8f98;font-size:13px}.x .f{display:flex;justify-content:space-between;align-items:center;gap:8px}.x .c{background:#141416;border-radius:18px;padding:16px;margin:12px 0}.x svg{width:100%;height:auto}
+html body #app #main .x .li{display:flex;justify-content:space-between;width:100%;padding:17px 4px!important;background:none!important;border-radius:0;border-bottom:1px solid #1d1e22!important;text-align:left}
+#g{border-radius:20px;background:#0a0b0e;border:1px solid #1c1d22;margin:10px -8px;transition:box-shadow .7s,border-color .7s}#g[data-g=up]{border-color:#20c77a;box-shadow:0 0 34px #20c77a70,inset 0 0 30px #20c77a25}#g[data-g=dn]{border-color:#f6465d;box-shadow:0 0 34px #f6465d70,inset 0 0 30px #f6465d25}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}.bk p{display:flex;justify-content:space-between;margin:2px 0;padding:4px 6px;border-radius:5px}
+.fu{animation:fu 1s}@keyframes fu{from{background:#20c77a44}}.fd{animation:fd 1s}@keyframes fd{from{background:#f6465d44}}
+</style>
+<script>
+(()=>{
+const $i=id=>document.getElementById(id),G='#20c77a',R='#f6465d';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const api=async p=>(await(await fetch('https://api.bybit.com/v5/market/'+p)).json()).result;
+const fmt=n=>(+n).toLocaleString('en-US',{maximumFractionDigits:+n>=100?1:+n>=1?3:7});
+const done=()=>v8Get('academyDone',[]);
+const save=d=>typeof v8Set==='function'?v8Set('academyDone',d):0;
+const ava=()=>localStorage.cxAva?`<img src="${localStorage.cxAva}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc((user?.name||'U')[0].toUpperCase());
+function header(){const h=document.querySelector('.cx-topbar');if(!h)return;
+ if(window.Capacitor?.isNativePlatform?.()){h.style.setProperty('padding-top','44px','important');h.style.setProperty('height','auto','important')}
+ if(!$i('cxav')){h.insertAdjacentHTML('beforeend','<button id="cxav" aria-label="Профиль"></button>');$i('cxav').onclick=()=>v8Go('profile')}
+ $i('cxav').innerHTML=ava()}
+let iv='60',book='book',timer,coin='BTCUSDT',les=null;
+const on=(sel,fn)=>document.querySelectorAll('#main '+sel).forEach(b=>b.onclick=()=>fn(b));
+function terminal2(m){
+ const s=chartSymbol||'BTCUSDT';
+ m.innerHTML=`<div class="x"><div class="f"><button id="pk">${s.replace('USDT',' / USDT')} ▾</button><span class="m" id="hl"></span></div><div id="pr" style="font-size:32px;font-weight:700;margin-top:8px">—</div><div class="f" style="margin-top:8px">${[['1','1м'],['15','15м'],['60','1Ч'],['240','4Ч'],['D','1Д'],['W','1Н']].map(x=>`<button data-i="${x[0]}" class="${iv===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><div id="g"><div id="cc" style="height:52vh;min-height:360px"></div></div><div class="m">MA7 <b style="color:#f0b90b">━</b> MA25 <b style="color:#b57bff">━</b></div><div class="f" style="margin:12px 0"><button data-b="book" class="${book==='book'?'on':''}" style="flex:1">Покупки и продажи</button><button data-b="tr" class="${book==='tr'?'on':''}" style="flex:1">Сделки</button></div><div id="ob" class="m">Загрузка…</div></div>`;
+ on('[data-i]',b=>{iv=b.dataset.i;render()});on('[data-b]',b=>{book=b.dataset.b;render()});$i('pk').onclick=()=>v8Go('markets');
+ clearInterval(timer);if(!window.LightweightCharts){$i('cc').textContent='Нет связи с библиотекой графика. Проверьте интернет.';return}
+ const el=$i('cc'),ch=LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#7d848f'},grid:{vertLines:{color:'#ffffff08'},horzLines:{color:'#ffffff0d'}},timeScale:{timeVisible:true,borderVisible:false},rightPriceScale:{borderVisible:false}});
+ const cs=ch.addCandlestickSeries({upColor:G,downColor:R,wickUpColor:G,wickDownColor:R,borderVisible:false}),vs=ch.addHistogramSeries({priceScaleId:'v',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
+ ch.priceScale('v').applyOptions({scaleMargins:{top:.82,bottom:0}});
+ const mas=[[7,'#f0b90b'],[25,'#b57bff']].map(([n,color])=>[n,ch.addLineSeries({color,lineWidth:1,lastValueVisible:false,priceLineVisible:false})]);
+ let d=[],last=0,busy=false;
+ const tick=async()=>{if(!el.isConnected||page!=='terminal'){clearInterval(timer);ch.remove();return}if(busy||document.hidden)return;busy=true;
+  try{const k=await api(`kline?category=spot&symbol=${s}&interval=${iv}&limit=${d.length?2:300}`);
+   const n=k.list.map(a=>({time:a[0]/1000+10800,open:+a[1],high:+a[2],low:+a[3],close:+a[4],v:+a[5]})).reverse();
+   const first=!d.length;n.forEach(c=>{const l=d[d.length-1];if(l&&l.time===c.time)d[d.length-1]=c;else if(!l||c.time>l.time)d.push(c)});
+   const vol=c=>({time:c.time,value:c.v,color:c.close<c.open?R+'66':G+'66'}),ma=(c,i,w)=>({time:c.time,value:d.slice(i-w+1,i+1).reduce((a,x)=>a+x.close,0)/w});
+   const price=d[d.length-1].close,p=price<1?6:price<100?3:1;
+   if(first){cs.applyOptions({priceFormat:{type:'price',precision:p,minMove:10**-p}});cs.setData(d);vs.setData(d.map(vol));mas.forEach(([w,l])=>l.setData(d.slice(w-1).map((c,i)=>ma(c,i+w-1,w))))}
+   else n.forEach(c=>{const i=d.findIndex(x=>x.time===c.time);if(i<d.length-1)return;cs.update(c);vs.update(vol(c));mas.forEach(([w,l])=>l.update(ma(c,i,w)))});
+   if(last&&price!==last)$i('g').dataset.g=price>last?'up':'dn';
+   if(price!==last){$i('pr').textContent=fmt(price);$i('pr').style.color=last&&price<last?R:G;last=price}
+   const t=(await api('tickers?category=spot&symbol='+s)).list[0];$i('hl').innerHTML=`24ч ${(t.price24hPcnt*100).toFixed(2)}%<br>Макс ${fmt(t.highPrice24h)} · Мин ${fmt(t.lowPrice24h)}`;
+   if(book==='book'){const o=await api(`orderbook?category=spot&symbol=${s}&limit=12`),mx=Math.max(...[...o.b,...o.a].map(x=>+x[1]));
+    const col=(l,c,h)=>`<div><div class="f"><span>${h}</span><span>Объём</span></div>${l.map(x=>`<p style="background:linear-gradient(270deg,${c}33 ${x[1]/mx*100}%,transparent 0)"><b style="color:${c}">${fmt(x[0])}</b><span>${fmt(x[1])}</span></p>`).join('')}</div>`;
+    $i('ob').innerHTML=`<div class="bk">${col(o.b,G,'Покупки')}${col(o.a,R,'Продажи')}</div>`}
+   else{const r=await api(`recent-trade?category=spot&symbol=${s}&limit=15`);$i('ob').innerHTML=r.list.map(x=>`<div class="f" style="padding:5px 0"><span style="color:${x.side==='Buy'?G:R}">${x.side==='Buy'?'Покупка':'Продажа'}</span><b>${fmt(x.price)}</b><span>${fmt(x.size)}</span></div>`).join('')}
+  }catch(e){if($i('ob')&&!d.length)$i('ob').textContent='Нет связи с Bybit, повторяю…'}busy=false};
+ tick();timer=setInterval(tick,2000);
+}
+async function ai(m){
+ const list=[...new Set([chartSymbol||'BTCUSDT','BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT'])];
+ m.innerHTML=`<div class="x"><h2>AI-анализ</h2><div class="f" style="overflow-x:auto">${list.map(s=>`<button data-c="${s}" class="${s===coin?'on':''}">${s.slice(0,-4)}</button>`).join('')}</div><div id="ar" class="c">Считаю индикаторы…</div></div>`;
+ on('[data-c]',b=>{coin=b.dataset.c;render()});const want=coin;
+ try{const k=(await api(`kline?category=spot&symbol=${want}&interval=60&limit=200`)).list.reverse(),c=k.map(a=>+a[4]),p=c.at(-1);
+  const ema=(a,n)=>a.reduce((r,v,i)=>(r.push(i?r[i-1]+(v-r[i-1])*2/(n+1):v),r),[]);
+  const e20=ema(c,20).at(-1),e50=ema(c,50).at(-1),mac=ema(c,12).map((v,i)=>v-ema(c,26)[i]),mh=mac.at(-1)-ema(mac,9).at(-1);
+  let up=0,dn=0;c.slice(-15).forEach((v,i,a)=>{if(i){const x=v-a[i-1];x>0?up+=x:dn-=x}});const rsi=up+dn?100*up/(up+dn):50;
+  const sup=Math.min(...k.slice(-48).map(a=>+a[3])),res=Math.max(...k.slice(-48).map(a=>+a[2]));
+  const sig=[['Цена и EMA20',p>e20?1:-1,p>e20?'Цена выше средней':'Цена ниже средней'],['EMA20 и EMA50',e20>e50?1:-1,e20>e50?'Тренд направлен вверх':'Тренд направлен вниз'],['MACD',mh>0?1:-1,mh>0?'Импульс растёт':'Импульс слабеет'],['RSI '+rsi.toFixed(0),rsi>70||rsi<30?0:rsi>50?1:-1,rsi>70?'Перекупленность':rsi<30?'Перепроданность':'Без крайностей']];
+  const sc=sig.reduce((a,x)=>a+x[1],0),v=sc>1?['Настрой бычий',G]:sc<-1?['Настрой медвежий',R]:['Нейтрально','#f0b90b'];
+  if(!$i('ar')||want!==coin)return;$i('ar').outerHTML=`<div id="ar"><div class="c" style="text-align:center;box-shadow:0 0 30px ${v[1]}44"><div style="font-size:26px;font-weight:700;color:${v[1]}">${v[0]}</div><div style="height:8px;border-radius:9px;margin:16px 0;background:linear-gradient(90deg,${R},#f0b90b,${G});position:relative"><s style="position:absolute;left:${(sc+4)/8*94}%;top:-5px;width:18px;height:18px;border-radius:50%;background:#fff"></s></div><div class="m">${want} · 1 час · цена ${fmt(p)}</div></div><div class="c">${sig.map(x=>`<div class="f" style="padding:8px 0"><span>${x[0]}<br><span class="m">${x[2]}</span></span><b style="color:${x[1]>0?G:x[1]<0?R:'#f0b90b'}">${x[1]>0?'▲':x[1]<0?'▼':'●'}</b></div>`).join('')}</div><div class="c"><b style="color:${G}">Выше ${fmt(res)}</b><div class="m">Пробой сопротивления: рост может продолжиться.</div><br><b style="color:${R}">Ниже ${fmt(sup)}</b><div class="m">Потеря поддержки: возможно снижение.</div></div><p class="m">Автоматический расчёт по индикаторам. Это не прогноз и не инвестиционный совет.</p></div>`;
+ }catch(e){if($i('ar'))$i('ar').textContent='Нет данных Bybit. Откройте раздел ещё раз.'}
+}
+function profile(m){
+ const uid='CX-'+String(user.id||user.email||'').replace(/-/g,'').slice(0,10).toUpperCase();
+ m.innerHTML=`<div class="x"><div class="f" style="justify-content:flex-start;gap:16px;margin:8px 0 18px"><label style="width:72px;height:72px;border-radius:50%;background:#2a2c31;display:grid;place-items:center;font-size:28px;overflow:hidden">${ava()}<input id="ph" type="file" accept="image/*" hidden></label><div><b style="font-size:21px">${esc(user.name)}</b><div class="m">${esc(user.email)}</div><button id="uid" class="m">UID ${uid} ⧉</button></div></div><div class="m">Нажмите на фото, чтобы сменить аватарку</div><div class="c f"><input id="nm" value="${esc(user.name)}" style="flex:1;min-width:0;background:none;border:0"><button id="sv" class="on">Сохранить имя</button></div><div class="c f" style="justify-content:space-around;text-align:center"><div><b>${watch.length}</b><div class="m">в избранном</div></div><div><b>${done().length}</b><div class="m">уроков пройдено</div></div></div>${[['watchlist','Избранное'],['academy','Обучение'],['ai','AI-анализ'],['notifications','Уведомления'],['support','Поддержка'],['legal','Документы']].map(x=>`<button class="li" data-go="${x[0]}"><span>${x[1]}</span><span class="m">›</span></button>`).join('')}<button id="out" style="width:100%;margin-top:22px!important">Выйти</button></div>`;
+ on('[data-go]',b=>v8Go(b.dataset.go));$i('out').onclick=()=>logout();$i('uid').onclick=()=>{navigator.clipboard?.writeText(uid);toast('UID скопирован')};
+ $i('sv').onclick=async()=>{const n=$i('nm').value.trim();if(!n)return;const r=await supabaseClient?.auth.updateUser?.({data:{name:n,full_name:n}});if(r?.error)return toast('Не удалось сохранить');user.name=n;toast('Сохранено');render()};
+ $i('ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),z=Math.min(i.width,i.height);c.width=c.height=192;c.getContext('2d').drawImage(i,(i.width-z)/2,(i.height-z)/2,z,z,0,0,192,192);localStorage.cxAva=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(i.src);render()};i.src=URL.createObjectURL(f)};
+}
+const art=t=>{const a=(at,v,d)=>`<animate attributeName="${at}" values="${v}" dur="${d||3}s" repeatCount="indefinite"/>`;
+ return `<svg viewBox="0 0 300 120">${[
+ `<circle cx="150" cy="60" r="40" fill="#f7931a">${a('r','36;46;36')}</circle><text x="150" y="76" font-size="44" text-anchor="middle" fill="#fff">₿</text>`,
+ `<path d="M110 10V110" stroke="${G}" stroke-width="3"/><rect x="92" y="40" width="36" height="45" fill="${G}">${a('height','5;55;5')}</rect><path d="M190 10V110" stroke="${R}" stroke-width="3"/><rect x="172" y="35" width="36" height="45" fill="${R}">${a('height','5;60;5')}</rect>`,
+ `<path d="M10 105L70 70L105 85L170 45L205 62L290 12" fill="none" stroke="${G}" stroke-width="4" stroke-dasharray="400">${a('stroke-dashoffset','400;0;0',4)}</path><path d="M10 118L290 48" stroke="#777" stroke-dasharray="6"/>`,
+ `<path d="M0 30H300M0 90H300" stroke="#555" stroke-dasharray="5"/><path d="M0 60Q37 -5 75 60T150 60T225 60T300 60" fill="none" stroke="#b57bff" stroke-width="4"/><circle r="7" fill="#fff"><animateMotion dur="4s" repeatCount="indefinite" path="M0 60Q37 -5 75 60T150 60T225 60T300 60"/></circle>`,
+ [0,1,2,3].map(i=>`<rect x="20" y="${12+i*26}" width="100" height="18" fill="${G}88">${a('width',`${40+i*20};130;${40+i*20}`,2+i/2)}</rect><rect x="155" y="${12+i*26}" width="90" height="18" fill="${R}88">${a('width',`120;${30+i*25};120`,3)}</rect>`).join(''),
+ `<path d="M150 8L205 30V65Q200 98 150 114Q100 98 95 65V30Z" fill="#1d2a3a" stroke="#4f7cff" stroke-width="3">${a('stroke-width','2;7;2')}</path><path d="M125 60l18 18l34-36" fill="none" stroke="#fff" stroke-width="7"/>`][t]}</svg>`};
+const L=[
+['Что такое криптовалюта','Криптовалюта — цифровой актив в блокчейне: общей базе записей, которую хранят тысячи компьютеров.|Доступ к средствам дают приватные ключи. Потерянный ключ обычно не восстановить.|Цены сильно колеблются, доход никто не гарантирует.',[['Где хранятся записи о переводах?',['В блокчейне','В одном банке'],0],['Можно ли передавать другим свою сид-фразу?',['Нельзя никому','Можно поддержке'],0]],'что такое криптовалюта для новичков'],
+['Японские свечи','Свеча показывает цену за период: открытие, максимум, минимум и закрытие.|Зелёная: закрытие выше открытия. Красная: ниже.|Длинная тень говорит, что цену с этого уровня оттолкнули.',[['Что значит зелёная свеча?',['Цена за период выросла','Цена за период упала'],0],['Сколько цен показывает свеча?',['Четыре','Одну'],0]],'японские свечи для начинающих'],
+['Тренд и уровни','Восходящий тренд: максимумы и минимумы растут. Нисходящий: снижаются.|Поддержка — зона, где падение часто тормозит. Сопротивление тормозит рост.|Уровни могут пробиваться, это не гарантия.',[['Что такое поддержка?',['Зона, где падение тормозит','Зона, где тормозит рост'],0],['Растущие минимумы говорят о…',['восходящем тренде','нисходящем тренде'],0]],'уровни поддержки и сопротивления'],
+['RSI и скользящие средние','Скользящая средняя сглаживает цену и помогает видеть направление.|RSI меняется от 0 до 100. Выше 70 — перекупленность, ниже 30 — перепроданность.|Индикаторы запаздывают и ошибаются.',[['RSI равен 80. Это…',['перекупленность','перепроданность'],0],['Зачем нужна средняя?',['Видеть направление','Знать будущую цену'],0]],'RSI и скользящая средняя обучение'],
+['Стакан и сделки','Стакан — список заявок на покупку и продажу по разным ценам.|Спред — разница между лучшей покупкой и лучшей продажей.|Крупные заявки могут исчезнуть в любой момент.',[['Что такое спред?',['Разница лучших цен','Объём за сутки'],0],['Заявка в стакане — это уже сделка?',['Нет','Да'],0]],'биржевой стакан объяснение'],
+['Управление риском','Вкладывайте только то, что готовы потерять, и не берите для этого в долг.|Заранее решите, где признаете ошибку и выйдете.|Плечо увеличивает убытки так же, как прибыль. Обещания гарантированного дохода — признак мошенников.',[['Вам обещают 30% в неделю без риска. Это…',['похоже на обман','хороший шанс'],0],['Что делает плечо?',['Увеличивает и прибыль, и убыток','Только прибыль'],0]],'риск менеджмент в трейдинге']];
+function academy(m){
+ const d=done();
+ if(les===null){m.innerHTML=`<div class="x"><h2>Обучение</h2><div class="m">Пройдено ${L.filter((_,i)=>d.includes('c'+i)).length} из ${L.length}</div>${L.map((l,i)=>`<div class="c" data-l="${i}">${art(i)}<div class="f"><b>${i+1}. ${l[0]}</b><span style="color:${G}">${d.includes('c'+i)?'✓':'›'}</span></div><div class="m">Анимация · текст · тест · видео</div></div>`).join('')}</div>`;on('[data-l]',b=>{les=+b.dataset.l;render();scrollTo(0,0)});return}
+ const l=L[les];
+ m.innerHTML=`<div class="x"><button id="bk">‹ Все уроки</button><h2>${l[0]}</h2><div class="c">${art(les)}</div>${l[1].split('|').map(t=>`<p style="line-height:1.6">${t}</p>`).join('')}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(l[3])}" target="_blank" class="c" style="display:block;color:#fff;text-decoration:none">▶ Видео по теме на YouTube</a><h2>Тест</h2>${l[2].map((q,i)=>`<div class="c"><b>${q[0]}</b>${(i+les)%2?[...q[1].keys()].reverse().map(j=>`<button data-q="${i}" data-a="${j}" style="display:block;width:100%;margin-top:8px!important">${q[1][j]}</button>`).join(''):q[1].map((o,j)=>`<button data-q="${i}" data-a="${j}" style="display:block;width:100%;margin-top:8px!important">${o}</button>`).join('')}</div>`).join('')}</div>`;
+ $i('bk').onclick=()=>{les=null;render()};const ok=new Set();
+ on('[data-q]',b=>{const q=+b.dataset.q,good=+b.dataset.a===l[2][q][2];b.style.setProperty('box-shadow','inset 0 0 0 2px '+(good?G:R),'important');if(good)ok.add(q);if(ok.size===l[2].length&&!done().includes('c'+les)){save([...done(),'c'+les]);toast('Урок пройден ✓')}});
+}
+const P={terminal:terminal2,ai,profile,academy};
+const prev=render;
+render=function(){
+ if(!user)return;
+ if(P[page]){P[page]($i('main'));document.querySelectorAll('#v8Bottom [data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===page))}else prev();
+ header();
+};
+let px=false;
+setInterval(async()=>{if(!user||document.hidden||px||!['home','markets','portfolio'].includes(page)||!navigator.onLine)return;px=true;
+ try{const map=new Map((await api('tickers?category=spot')).list.map(t=>[t.symbol,t]));
+  assets.forEach(a=>{const t=map.get(a[0]+'USDT');if(t){a[2]=+t.lastPrice;a[3]=t.price24hPcnt*100;a[4]=+t.turnover24h}});
+  if(document.querySelector('.bb .tabs .on')?.dataset.t!=='fut')document.querySelectorAll('.bb .brow[data-s]').forEach(r=>{const t=map.get(r.dataset.s+'USDT');if(!t)return;const b=r.children[2],c=r.children[3],n=money(t.lastPrice).slice(1),v=t.price24hPcnt*100;
+   if(b.textContent!==n){const up=+t.lastPrice>+b.textContent.replace(/,/g,'');b.textContent=n;r.classList.remove('fu','fd');void r.offsetWidth;r.classList.add(up?'fu':'fd')}
+   c.textContent=(v>0?'+':'')+v.toFixed(2)+'%';c.className='chg '+(v<0?'dn':'up')})}catch(e){}px=false},3000);
+setInterval(()=>{if(user)header()},1000);
+const sp=$i('cxs2'),t0=performance.now();
+Promise.race([supabaseClient?.auth.getSession(),new Promise(r=>setTimeout(r,5000))]).finally(()=>setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),600)},Math.max(400,2400-(performance.now()-t0))));
 })();
 </script>
 </body></html>
