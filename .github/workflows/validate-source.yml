@@ -4,6 +4,7 @@ on:
     branches:
       - v9/release-audit-fixes
       - v10/modern-glass
+      - v10/exchange-style-mobile-menu
       - v10/audit-fixes-dec24
       - main
     paths:
