@@ -1104,7 +1104,7 @@ async function showApp(){
  authScreen.classList.add('hidden');authScreen.setAttribute('aria-hidden','true');
  appScreen.classList.remove('hidden');appScreen.removeAttribute('aria-hidden');
  setAuthError('');
- $('#userLabel').textContent=user.name;$('#avatar').textContent=(user.name||'T')[0].toUpperCase();
+ const userLabel=$('#userLabel'),avatar=$('#avatar');if(userLabel)userLabel.textContent=user.name||'Trader';if(avatar)avatar.textContent=(user.name||'T')[0].toUpperCase();
  render();let splash=$('#launchSplash');if(splash&&!v10SplashPlayed){v10SplashPlayed=true;splash.classList.remove('hidden');splash.classList.add('splash-play');setTimeout(()=>{splash.classList.add('splash-out');setTimeout(()=>{splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')},520)},2480)}
 }
 async function logout(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){console.error('Sign out:',error);toast('Не удалось выйти из аккаунта.')}}
@@ -1276,6 +1276,103 @@ function drawChart(){drawDrawings()}
 function openAdd(){ $('#modalContent').innerHTML=`<h3>Добавить актив</h3><p class="muted">Выбери монету для списка наблюдения</p><select id="assetPick" style="width:100%;padding:12px;background:#0b1423;color:white;border:1px solid var(--line);border-radius:9px">${assets.map(a=>`<option value="${a[0]}">${a[0]} — ${a[1]}</option>`).join('')}</select><div class="field"><label>Количество</label><input id="assetQty" type="number" min="0" step="any" placeholder="0.5"></div><button class="primary" id="saveAsset">Добавить</button><button style="width:100%;margin-top:8px" onclick="$('#modal').classList.add('hidden')">Отмена</button>`;$('#modal').classList.remove('hidden');$('#saveAsset').onclick=()=>{let a=$('#assetPick').value,q=Number($('#assetQty').value);if(!q||q<=0)return toast('Введи корректное количество');let h=JSON.parse(localStorage.holdings||'{}');h[a]=(h[a]||0)+q;localStorage.holdings=JSON.stringify(h);$('#modal').classList.add('hidden');render()}}
 $('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.add('hidden')};
 function renderHoldings(){let h=JSON.parse(localStorage.holdings||'{}'),list=Object.entries(h);$('#holdings').innerHTML=list.length?list.map(([sym,q])=>{let a=assets.find(x=>x[0]===sym);return `<div class="coin-row"><b>${sym}</b><span>${q}</span><b>${money(q*(a?.[2]||0))}</b></div>`}).join(''):'<p class="muted">Пока нет активов. Нажми «Добавить актив».</p>';$('#portfolioTotal').textContent=money(list.reduce((s,[sym,q])=>s+q*(assets.find(a=>a[0]===sym)?.[2]||0),0))}
+
+/* Restored CRYPTEX core renderer and page helpers. Keep these declarations
+   before every V9/V10 wrapper that captures render() or wire(). */
+function money(value){
+ const n=Number(value);
+ return Number.isFinite(n)?'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+}
+function coinRow(a){
+ const sym=String(a?.[0]||''),name=String(a?.[1]||sym),price=Number(a?.[2]),change=Number(a?.[3]||0);
+ return '<button class="coin-row" type="button" onclick="v9OpenSymbol(\''+v9Safe(sym)+'\')">'+
+ '<span class="coin"><span class="coin-icon">'+v9CoinMark(sym)+'</span><span><b>'+v9Safe(sym)+'</b><small>'+v9Safe(name)+'</small></span></span>'+
+ '<span><b>'+money(price)+'</b><small class="'+(change>=0?'green':'red')+'">'+v9Pct(change)+'</small></span></button>';
+}
+function homePage(){return typeof cxExchangeHome==='function'?cxExchangeHome():(typeof v9HomePage==='function'?v9HomePage():v8PremiumHomePage())}
+function marketPage(){
+ const rows=assets.slice(0,120);
+ return '<section class="page-title"><div><h1>Рынки</h1><p class="muted">Котировки Bybit Spot</p></div><button onclick="loadRealMarkets()">Обновить</button></section>'+
+ '<input id="search" class="v10-market-search" placeholder="Поиск монеты…" oninput="filterMarketRows(this.value)">'+
+ '<div id="marketRows">'+(rows.length?rows.map(coinRow).join(''):'<p class="muted">Загружаем котировки Bybit…</p>')+'</div>';
+}
+function filterMarketRows(query){
+ const host=document.getElementById('marketRows');if(!host)return;
+ const q=String(query||'').trim().toLowerCase();
+ const rows=assets.filter(a=>(a[0]+' '+a[1]).toLowerCase().includes(q));
+ host.innerHTML=rows.length?rows.slice(0,120).map(coinRow).join(''):'<p class="muted">Монеты не найдены.</p>';
+}
+function portfolioPage(){
+ return '<section class="page-title"><div><h1>Мои активы</h1><p class="muted">Локальный трекер портфеля по котировкам Bybit</p></div><button onclick="openAdd()">＋ Добавить актив</button></section>'+
+ '<div class="cards"><div class="stat"><small>Общая стоимость</small><strong id="portfolioTotal">$0.00</strong><span class="muted">Оценка по рынку</span></div></div>'+
+ '<section class="box"><div id="portfolioHoldings"></div><div id="portfolioAllocation"></div></section>';
+}
+function heatmapPage(){
+ const list=assets.slice(0,80);
+ return '<section class="page-title"><div><h1>Market Heatmap</h1><p class="muted">Динамика торговых пар за 24 часа</p></div></section><div class="v10-heatmap">'+
+ (list.length?list.map(a=>'<button class="v10-heat-tile '+(Number(a[3])>=0?'up':'down')+'" onclick="v9OpenSymbol(\''+v9Safe(a[0])+'\')"><b>'+v9Safe(a[0])+'</b><strong>'+v9Pct(a[3])+'</strong><small>'+money(a[2])+'</small></button>').join(''):'<p class="muted">Ожидаем данные Bybit.</p>')+'</div>';
+}
+function marketRadarPage(){
+ const ranked=assets.slice().sort((a,b)=>Math.abs(Number(b[3]||0))-Math.abs(Number(a[3]||0))).slice(0,20);
+ return '<section class="page-title"><div><h1>Market Radar</h1><p class="muted">Монеты с наибольшим изменением за 24 часа</p></div></section><div class="box">'+
+ (ranked.length?ranked.map(coinRow).join(''):'<p class="muted">Ожидаем котировки Bybit.</p>')+'</div>';
+}
+function whalePage(){
+ const ranked=assets.slice().sort((a,b)=>Number(b[4]||0)-Number(a[4]||0)).slice(0,20);
+ return '<section class="page-title"><div><h1>Объём рынка</h1><p class="muted">Топ торговых пар по 24-часовому обороту. Это не лента подтверждённых крупных сделок.</p></div></section><div class="box">'+
+ (ranked.length?ranked.map(a=>'<div class="coin-row"><span><b>'+v9Safe(a[0])+'</b><small>Оборот за 24ч</small></span><b>'+new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(Number(a[4]||0))+' USDT</b></div>').join(''):'<p class="muted">Ожидаем данные Bybit.</p>')+'</div>';
+}
+function futuresPage(){
+ return '<section class="page-title"><div><h1>Фьючерсы</h1><p class="muted">Отдельный список деривативов Bybit</p></div></section><div class="box"><p>Для корректного отображения фьючерсов требуется загрузка категории Linear. Спотовые котировки здесь не выдаются за фьючерсные.</p><button onclick="loadRealMarkets()">Обновить спотовые рынки</button></div>';
+}
+function render(){
+ const host=document.getElementById('main');if(!host)return;
+ let html='';
+ switch(page){
+  case 'home':html=homePage();break;
+  case 'markets':case 'watchlist':html=marketPage();break;
+  case 'terminal':html=terminal();break;
+  case 'portfolio':html=portfolioPage();break;
+  case 'heatmap':html=heatmapPage();break;
+  case 'radar':case 'marketRadar':html=marketRadarPage();break;
+  case 'whales':case 'whale':html=whalePage();break;
+  case 'futures':html=futuresPage();break;
+  case 'profile':html=profilePage();break;
+  case 'academy':html=academyPage();break;
+  case 'ai':html=aiPage();break;
+  case 'more':html=morePage();break;
+  case 'notifications':html=notificationsPage();break;
+  case 'referral':html=referralPage();break;
+  case 'support':html=supportPage();break;
+  case 'legal':html=legalPage();break;
+  case 'admin':html=adminPage();break;
+  case 'news':html=newsV8Page();break;
+  case 'signals':html=signalsPage();break;
+  case 'simulator':html=simulatorPage();break;
+  case 'backtest':html=typeof backtestPage==='function'?backtestPage():v8DashboardLinks();break;
+  case 'screener':html=typeof screenerPage==='function'?screenerPage():marketRadarPage();break;
+  default:html=homePage();page='home';
+ }
+ host.innerHTML=html;
+ wire();
+ if(page==='terminal')initChart();
+ if(page==='portfolio'&&typeof renderHoldings==='function')renderHoldings();
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ document.querySelectorAll('[data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page===page));
+}
+function wire(){
+ document.querySelectorAll('[data-page]').forEach(b=>{b.onclick=()=>{page=b.dataset.page;render()}});
+ document.querySelectorAll('#v8Bottom [data-v8page]').forEach(b=>{b.type='button';b.onclick=()=>v8Go(b.dataset.v8page)});
+ document.querySelectorAll('[data-range]').forEach(b=>{b.onclick=()=>{range=b.dataset.range;document.querySelectorAll('[data-range]').forEach(x=>x.classList.toggle('active',x===b));loadCandles()}});
+ document.querySelectorAll('[data-tool]').forEach(b=>{b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b))}});
+ const symbol=document.getElementById('chartSymbol');
+ if(symbol){symbol.value=chartSymbol;symbol.onchange=()=>{chartSymbol=symbol.value;loadCandles()}}
+ const layer=document.getElementById('drawLayer');
+ if(layer&&!layer.dataset.wired){layer.dataset.wired='1';layer.addEventListener('pointerdown',drawPointerDown);layer.addEventListener('pointermove',drawPointerMove);layer.addEventListener('pointerup',drawPointerUp);layer.addEventListener('pointercancel',drawPointerUp);resizeDrawLayer()}
+ const search=document.getElementById('search');
+ if(search&&!search.dataset.wired){search.dataset.wired='1';search.addEventListener('input',()=>filterMarketRows(search.value))}
+}
+
 const oldRender=render;render=function(){oldRender();if(page==='portfolio')renderHoldings()};
 
 // Расширенные модули CRYPTEX AI — демонстрационный режим
