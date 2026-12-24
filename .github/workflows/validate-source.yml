@@ -49,6 +49,7 @@ jobs:
               'one-shot splash': 'v10SplashPlayed' in html,
               'mobile overflow safeguards': 'overflow-x:clip' in css,
               'market uses shared coin mark': html.count("v9CoinMark(a[0])") >= 3,
+              'AI Analyst UI invokes server function': 'function aiPage()' in html and "functions.invoke('ai-analyst'" in html and "page==='ai'" in html,
           }
           for label, ok in checks.items():
               print(('PASS' if ok else 'FAIL') + ': ' + label)
