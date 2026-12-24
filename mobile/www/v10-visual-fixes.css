@@ -613,3 +613,22 @@ table{
  #v8Bottom.cx-exchange-bottom button{position:relative!important;z-index:1!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
  #v8Bottom.cx-exchange-bottom button span,#v8Bottom.cx-exchange-bottom button svg{pointer-events:none!important}
 }
+
+/* First-login CRYPTEX Academy welcome */
+.cx-academy-welcome{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:18px;background:rgba(2,5,12,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.cx-academy-welcome-card{position:relative;width:min(560px,100%);max-height:min(90dvh,780px);overflow:auto;padding:25px;border:1px solid #34445c;border-radius:26px;background:linear-gradient(145deg,#121f31,#080e18 75%);box-shadow:0 28px 90px #000b;color:#f5f7fb}
+.cx-academy-close{position:absolute;right:14px;top:12px;width:36px;height:36px;border:1px solid #34445c;border-radius:50%;background:#172438;color:#fff;font-size:23px}
+.cx-academy-eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#8fb4ff}
+.cx-academy-title-wrap h2{font-size:clamp(24px,6vw,34px);line-height:1.12;margin:14px 40px 8px 0}
+.cx-academy-title-wrap p{font-size:13px;line-height:1.55;color:#aab8ca;margin:0 0 19px}
+.cx-academy-welcome-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cx-academy-welcome-grid article{min-width:0;overflow:hidden;border:1px solid #2c3c52;border-radius:15px;background:#111b2a}
+.cx-academy-welcome-grid img{display:block;width:100%;height:90px;object-fit:cover;background:#1a2a3e}
+.cx-academy-welcome-grid b{display:block;padding:9px 9px 3px;font-size:11px;line-height:1.3}
+.cx-academy-welcome-grid small{display:block;padding:0 9px 11px;color:#9aa9bd;font-size:9px;line-height:1.4}
+.cx-academy-welcome-actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:20px}
+.cx-academy-start{border:0;border-radius:13px;padding:14px 17px;background:linear-gradient(100deg,#76a6ff,#68d9c6);color:#07101b;font-size:13px;font-weight:800}
+.cx-academy-start span{margin-left:8px}
+.cx-academy-later{border:1px solid #34445c;border-radius:13px;padding:14px 17px;background:#111d2d;color:#dce6f4;font-size:12px}
+.cx-academy-note{display:block;margin-top:13px;color:#7f91a9;font-size:9px;line-height:1.5}
+@media(max-width:420px){.cx-academy-welcome{padding:10px}.cx-academy-welcome-card{padding:19px;border-radius:21px}.cx-academy-welcome-grid{gap:7px}.cx-academy-welcome-grid img{height:72px}.cx-academy-welcome-grid b{font-size:10px;padding:7px 6px 3px}.cx-academy-welcome-grid small{font-size:8px;padding:0 6px 8px}}
