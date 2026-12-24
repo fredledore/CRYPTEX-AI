@@ -1971,6 +1971,53 @@ if(user)showApp();else{
 }
 
 
+
+/* Auth landing + one-time Academy welcome per account */
+let cxAcademyWelcomeOpen=false;
+function cxDismissAcademyWelcome(start){
+ const gate=document.getElementById('cxAcademyWelcome');
+ if(gate)gate.remove();
+ cxAcademyWelcomeOpen=false;
+ try{localStorage.setItem('cx_academy_welcome_seen_'+user.id,'1')}catch(e){}
+ if(start)v8Go('academy');
+}
+function cxShowAcademyWelcome(){
+ if(!user?.id||cxAcademyWelcomeOpen)return;
+ let seen=false;
+ try{seen=localStorage.getItem('cx_academy_welcome_seen_'+user.id)==='1'}catch(e){}
+ if(seen)return;
+ cxAcademyWelcomeOpen=true;
+ const images=Array.isArray(v8CourseImages)?v8CourseImages:[];
+ const gate=document.createElement('div');
+ gate.id='cxAcademyWelcome';
+ gate.className='cx-academy-welcome';
+ gate.innerHTML='<section class="cx-academy-welcome-card" role="dialog" aria-modal="true" aria-labelledby="cxAcademyTitle">'+
+ '<button type="button" class="cx-academy-close" aria-label="Закрыть" onclick="cxDismissAcademyWelcome(false)">×</button>'+
+ '<div class="cx-academy-eyebrow">CRYPTEX AI · ACADEMY</div>'+
+ '<div class="cx-academy-title-wrap"><h2 id="cxAcademyTitle">Добро пожаловать!</h2><p>Начни знакомство с крипторынком — от первых понятий до анализа графиков и управления риском.</p></div>'+
+ '<div class="cx-academy-welcome-grid">'+
+ '<article><img src="'+(images[0]||'')+'" alt="Основы крипторынка"><b>Основы крипторынка</b><small>Монеты, пары и устройство рынка</small></article>'+
+ '<article><img src="'+(images[1]||'')+'" alt="Чтение графиков"><b>Чтение графиков</b><small>Свечи, тренды и уровни</small></article>'+
+ '<article><img src="'+(images[2]||'')+'" alt="Риск-менеджмент"><b>Риск-менеджмент</b><small>Планирование и контроль риска</small></article>'+
+ '</div><div class="cx-academy-welcome-actions"><button type="button" class="cx-academy-start" onclick="cxDismissAcademyWelcome(true)">Начать обучение <span>→</span></button><button type="button" class="cx-academy-later" onclick="cxDismissAcademyWelcome(false)">Позже</button></div>'+
+ '<small class="cx-academy-note">Бесплатные интерактивные уроки и проверка знаний. Материалы носят образовательный характер.</small></section>';
+ document.body.appendChild(gate);
+ gate.addEventListener('click',e=>{if(e.target===gate)cxDismissAcademyWelcome(false)});
+}
+const cxAuthShowBase=showApp;
+showApp=function(){
+ if(!user)return;
+ page='home';
+ const splash=document.getElementById('launchSplash');
+ if(splash){splash.classList.add('hidden');splash.classList.remove('splash-play','splash-out')}
+ cxAuthShowBase();
+ const app=document.getElementById('app');
+ if(app){app.classList.remove('hidden');app.removeAttribute('aria-hidden')}
+ document.getElementById('v8Bottom')?.classList.add('visible');
+ document.querySelectorAll('#v8Bottom [data-v8page]').forEach(b=>b.classList.toggle('active',b.dataset.v8page==='home'));
+ if(!window.cxAuthLandingDone){window.cxAuthLandingDone=true;setTimeout(()=>{if(user?.id)cxShowAcademyWelcome()},450)}
+};
+
 /* CRYPTEX AI — exchange-inspired mobile home and markets */
 let cxExchangeHomeFilter='popular';
 function cxExchangeAssetRow(a){
