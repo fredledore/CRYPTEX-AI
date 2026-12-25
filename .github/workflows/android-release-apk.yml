@@ -47,6 +47,65 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply black CRYPTEX launcher icon
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          res = Path('mobile/android/app/src/main/res')
+          (res / 'drawable').mkdir(parents=True, exist_ok=True)
+          (res / 'mipmap-anydpi').mkdir(parents=True, exist_ok=True)
+          (res / 'mipmap-anydpi-v26').mkdir(parents=True, exist_ok=True)
+          (res / 'values').mkdir(parents=True, exist_ok=True)
+
+          foreground = '''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#55B9F5"
+                  android:pathData="M25,27 L37,27 L81,71 L81,83 L69,83 L25,39 Z M83,25 L83,37 L39,81 L27,81 L27,69 L71,25 Z"/>
+          </vector>
+          '''
+          (res / 'drawable' / 'ic_launcher_foreground.xml').write_text(foreground)
+
+          legacy = '''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="48dp"
+              android:height="48dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#000000" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#55B9F5" android:pathData="M25,27 L37,27 L81,71 L81,83 L69,83 L25,39 Z M83,25 L83,37 L39,81 L27,81 L27,69 L71,25 Z"/>
+          </vector>
+          '''
+          (res / 'mipmap-anydpi' / 'ic_launcher.xml').write_text(legacy)
+          (res / 'mipmap-anydpi' / 'ic_launcher_round.xml').write_text(legacy)
+
+          adaptive = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+          (res / 'mipmap-anydpi-v26' / 'ic_launcher.xml').write_text(adaptive)
+          (res / 'mipmap-anydpi-v26' / 'ic_launcher_round.xml').write_text(adaptive)
+
+          colors = '''<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#000000</color>
+          </resources>
+          '''
+          (res / 'values' / 'ic_launcher_background.xml').write_text(colors)
+
+          manifest = Path('mobile/android/app/src/main/AndroidManifest.xml')
+          xml = manifest.read_text()
+          xml = xml.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@mipmap/ic_launcher"')
+          manifest.write_text(xml)
+          PY
+
       - name: Restore OAuth deep link
         run: |
           python3 - <<'PY'
