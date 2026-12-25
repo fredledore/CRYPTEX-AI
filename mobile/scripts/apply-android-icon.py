@@ -41,6 +41,10 @@ adaptive = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 (root / "drawable" / "ic_launcher_foreground.xml").write_text(foreground, encoding="utf-8")
+# Capacitor creates a higher-priority API 24 foreground resource with the Android robot.
+# Override it too, otherwise Android 12+ and package scanners keep displaying the placeholder.
+(root / "drawable-anydpi-v24").mkdir(parents=True, exist_ok=True)
+(root / "drawable-anydpi-v24" / "ic_launcher_foreground.xml").write_text(foreground, encoding="utf-8")
 for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
     (root / "mipmap-anydpi" / name).write_text(legacy, encoding="utf-8")
     (root / "mipmap-anydpi-v26" / name).write_text(adaptive, encoding="utf-8")
