@@ -1,0 +1,147 @@
+name: Build CRYPTEX AI Android test APK
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android-test-apk.yml'
+  push:
+    branches:
+      - v9/release-audit-fixes
+      - v10/modern-glass
+      - v10/audit-fixes-dec24
+      - main
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android-test-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout CRYPTEX AI
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm install
+      - name: Bundle Supabase client for local Android loading
+        working-directory: mobile
+        run: |
+          mkdir -p www/vendor
+          cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/vendor/supabase.js
+          test -s www/vendor/supabase.js
+      - name: Validate bundled app scripts
+        working-directory: mobile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('www/index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html, re.I)
+          if not scripts:
+              raise SystemExit('No inline application script found')
+          Path('/tmp/cryptex-inline.js').write_text('\n'.join(scripts), encoding='utf-8')
+          vendor = Path('www/vendor/supabase.js')
+          if not vendor.is_file() or vendor.stat().st_size == 0:
+              raise SystemExit('Supabase browser bundle is missing')
+          if 'createClient' not in vendor.read_text(encoding='utf-8', errors='ignore'):
+              raise SystemExit('Supabase browser bundle does not expose createClient')
+          PY
+          node --check /tmp/cryptex-inline.js
+      - name: Generate Android project
+        working-directory: mobile
+        run: npx cap add android
+      - name: Sync web app
+        working-directory: mobile
+        run: npx cap sync android
+      - name: Configure Android WebView and system bars
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('mobile/android/app/src/main/java/com/cryptexai/app/MainActivity.java')
+          if not p.is_file():
+              raise SystemExit(f'MainActivity not found: {p}')
+          s = p.read_text()
+          if 'setOverScrollMode' not in s:
+              s = s.replace('import com.getcapacitor.BridgeActivity;',
+                  'import android.graphics.Color;\n'
+                  'import android.os.Build;\n'
+                  'import android.os.Bundle;\n'
+                  'import android.view.View;\n'
+                  'import android.view.WindowManager;\n'
+                  'import android.webkit.WebSettings;\n'
+                  'import android.webkit.WebView;\n'
+                  'import com.getcapacitor.BridgeActivity;')
+              s = s.replace('public class MainActivity extends BridgeActivity {}', '''
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setNavigationBarColor(Color.parseColor("#080d17"));
+                  getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      getWindow().setNavigationBarContrastEnforced(false);
+                  }
+                  WebView webView = getBridge().getWebView();
+                  if (webView != null) {
+                      webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                      webView.setHorizontalScrollBarEnabled(false);
+                      WebSettings settings = webView.getSettings();
+                      settings.setSupportZoom(false);
+                      settings.setBuiltInZoomControls(false);
+                      settings.setDisplayZoomControls(false);
+                  }
+              }
+          }
+          ''')
+              p.write_text(s)
+          PY
+      - name: Configure Android OAuth deep link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('mobile/android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          needle = '<action android:name="android.intent.action.MAIN" />'
+          if needle not in s:
+              raise SystemExit('Main activity intent filter not found')
+          start = s.find(needle)
+          activity_end = s.find('</activity>', start)
+          if activity_end < 0:
+              raise SystemExit('MainActivity closing tag not found')
+          block = '''
+                  <intent-filter android:autoVerify="false">
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="com.cryptexai.app" android:host="login-callback" />
+                  </intent-filter>
+          '''
+          s = s[:activity_end] + block + s[activity_end:]
+          p.write_text(s)
+          PY
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRYPTEX-AI-Android-test-APK
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
