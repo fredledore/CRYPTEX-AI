@@ -57,6 +57,8 @@ jobs:
       - name: Generate Android project
         working-directory: mobile
         run: npx cap add android
+      - name: Apply CRYPTEX AI black launcher icon
+        run: python3 mobile/scripts/apply-android-icon.py
       - name: Sync web app
         working-directory: mobile
         run: npx cap sync android
